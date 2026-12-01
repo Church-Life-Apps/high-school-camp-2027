@@ -9,15 +9,15 @@ export const CAMP_START = new Date("2027-06-30T19:00:00-04:00");
 export type SiteLink = { label: string; href: string };
 
 const schedule = { label: "’27 Schedule", href: "#" };
-const musicLists = { label: "Music Lists", href: "#" };
+const pastMusic = { label: "Past Music", href: "/past-music" };
 const pastYears = { label: "Past Years", href: "#" };
 const funThings = { label: "Fun Things", href: "#" };
 const contactUs = { label: "Contact Us", href: "#" };
 
-export const NAV_LINKS: SiteLink[] = [schedule, musicLists, pastYears, funThings, contactUs];
+export const NAV_LINKS: SiteLink[] = [schedule, pastMusic, pastYears, funThings, contactUs];
 
 // The footer uses a different order than the nav, as designed.
-export const FOOTER_LINKS_LEFT: SiteLink[] = [schedule, pastYears, musicLists, funThings];
+export const FOOTER_LINKS_LEFT: SiteLink[] = [schedule, pastYears, pastMusic, funThings];
 export const FOOTER_LINKS_RIGHT: SiteLink[] = [
   { label: "Home", href: "/" },
   { label: "About", href: "#" },
