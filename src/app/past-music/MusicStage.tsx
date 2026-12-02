@@ -129,7 +129,7 @@ export default function MusicStage() {
           <p className="font-mono text-xs font-medium tracking-[0.16em] sm:text-sm">THE HSC ARCHIVE · 2024 – 2026</p>
           <h1 className="mt-4 font-display text-[clamp(3rem,9.5vw,10rem)] leading-[0.9]">PAST MUSIC</h1>
           <p className="mt-6 max-w-xl font-sans text-base font-medium sm:text-lg">
-            Three summers, three soundtracks. Pick a year, press play, and relive camp.
+            3 camps, 3 years of bangers. Pick a year and press play.
           </p>
 
           {/* Year switcher */}
