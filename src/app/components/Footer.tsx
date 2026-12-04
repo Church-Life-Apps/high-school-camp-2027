@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Button from "./Button";
 import Countdown from "./Countdown";
+import ReminderForm from "./ReminderForm";
 import { FOOTER_LINKS_LEFT, FOOTER_LINKS_RIGHT, REGISTER_HREF, type SiteLink } from "../site";
 
 function LinkList({ links }: { links: SiteLink[] }) {
@@ -18,33 +19,6 @@ function LinkList({ links }: { links: SiteLink[] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-// Email reminder form. Visual only for now: there is no backend yet.
-function ReminderForm() {
-  return (
-    <form className="flex items-center" aria-label="Reminder sign-up (coming soon)">
-      <label htmlFor="reminder-email" className="sr-only">
-        Email address
-      </label>
-      <input
-        id="reminder-email"
-        type="email"
-        placeholder="your@email.com"
-        disabled
-        className="h-[57px] min-w-0 flex-1 rounded-xl border-4 border-hsc-royal bg-transparent px-4 font-sans sm:px-6 text-sm leading-[1.2] text-white placeholder:text-hsc-placeholder disabled:cursor-not-allowed"
-      />
-      <span aria-hidden className="h-[33px] w-2 shrink-0 bg-hsc-royal" />
-      <button
-        type="button"
-        disabled
-        title="Coming soon"
-        className="h-[57px] shrink-0 rounded-xl bg-hsc-royal px-4 font-sans sm:px-7 text-sm leading-[1.2] font-semibold text-white disabled:cursor-not-allowed"
-      >
-        Get a Reminder
-      </button>
-    </form>
   );
 }
 
