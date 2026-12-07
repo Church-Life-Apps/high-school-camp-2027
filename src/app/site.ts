@@ -11,7 +11,7 @@ export type SiteLink = { label: string; href: string };
 const schedule = { label: "’27 Schedule", href: "#" };
 const pastMusic = { label: "Past Music", href: "/past-music" };
 const pastYears = { label: "Past Years", href: "#" };
-const funThings = { label: "Fun Things", href: "#" };
+const funThings = { label: "Fun Things", href: "/fun-things" };
 const contactUs = { label: "Contact Us", href: "#" };
 
 export const NAV_LINKS: SiteLink[] = [schedule, pastMusic, pastYears, funThings, contactUs];

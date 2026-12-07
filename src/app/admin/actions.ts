@@ -6,6 +6,7 @@ import { refresh } from "next/cache";
 import { endAdminSession, passwordMatches, requireAdmin, startAdminSession } from "../../lib/admin-session";
 import { activeRecipients, recordCampaign, removeSubscriber } from "../../lib/subscribers";
 import { sendCampaign, sendTestEmail } from "../../lib/email";
+import { removeScore } from "../../lib/leaderboard";
 
 // Every action re-checks the session: server actions can be called directly
 // with a POST request, so the page-level check alone isn't enough.
@@ -36,7 +37,15 @@ export async function removeSubscriberAction(formData: FormData) {
   refresh();
 }
 
-export type SendState = { status: "idle" | "success" | "error"; message: string };
+export async function removeScoreAction(formData: FormData) {
+  await requireAdmin();
+  const id = formData.get("id");
+  if (typeof id !== "string") return;
+  await removeScore(id);
+  refresh();
+}
+
+export type SendState ={ status: "idle" | "success" | "error"; message: string };
 
 const MAX_SUBJECT = 200;
 const MAX_BODY = 20_000;

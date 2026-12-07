@@ -7,7 +7,8 @@ import { listCampaigns, listSubscribers } from "../../lib/subscribers";
 import Composer from "./Composer";
 import LoginForm from "./LoginForm";
 import SubscriberTable, { type SubscriberRow } from "./SubscriberTable";
-import { logout } from "./actions";
+import { adminScores } from "../../lib/leaderboard";
+import { logout, removeScoreAction } from "./actions";
 
 // Hidden page: not linked anywhere, and kept out of search engines.
 export const metadata: Metadata = {
@@ -59,7 +60,12 @@ async function AdminContent() {
 
   if (!(await isAdmin())) return <LoginForm />;
 
-  const [subscribers, campaigns] = await Promise.all([listSubscribers(), listCampaigns()]);
+  const [subscribers, campaigns, scores] = await Promise.all([
+    listSubscribers(),
+    listCampaigns(),
+    // null if the scores table doesn't exist yet
+    adminScores().catch(() => null),
+  ]);
   const counts = {
     active: subscribers.filter((s) => s.status === "active").length,
     pending: subscribers.filter((s) => s.status === "pending").length,
@@ -127,6 +133,37 @@ async function AdminContent() {
               </li>
             ))}
           </ul>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-4">
+        <h2 className="font-mono text-sm font-semibold tracking-[0.16em]">GAME LEADERBOARD</h2>
+        {scores === null ? (
+          <p className="font-sans text-sm text-hsc-ink/60">
+            Couldn&apos;t load scores. If the game was just added, run <code>npm run db:setup</code> again to
+            create the scores table.
+          </p>
+        ) : scores.length === 0 ? (
+          <p className="font-sans text-sm text-hsc-ink/60">No scores yet.</p>
+        ) : (
+          <ol className="divide-y divide-hsc-ink/10 rounded-xl bg-white font-sans text-sm">
+            {scores.map((s, i) => (
+              <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+                <span className="w-6 font-mono text-xs text-hsc-ink/60">{i + 1}</span>
+                <span className="min-w-0 flex-1 font-medium break-all">{s.name}</span>
+                <span className="font-mono tabular-nums">{s.score.toLocaleString("en-US")}</span>
+                <span className="text-hsc-ink/60">
+                  {s.lines} lines · {formatDate(new Date(s.date))}
+                </span>
+                <form action={removeScoreAction}>
+                  <input type="hidden" name="id" value={s.id} />
+                  <button type="submit" className="font-mono text-xs text-hsc-pink-dark hover:underline">
+                    Remove
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ol>
         )}
       </div>
     </div>
