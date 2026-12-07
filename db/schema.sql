@@ -24,3 +24,20 @@ CREATE TABLE IF NOT EXISTS campaigns (
   failed_count    integer NOT NULL DEFAULT 0,
   sent_at         timestamptz NOT NULL DEFAULT now()
 );
+
+-- Serving Ones Stacker leaderboard (Fun Things page)
+CREATE TABLE IF NOT EXISTS scores (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name       text NOT NULL,
+  score      integer NOT NULL CHECK (score > 0),
+  lines      integer NOT NULL,
+  level      integer NOT NULL,
+  -- One entry per game: the id from the signed token issued when the game started
+  run_id     text NOT NULL UNIQUE,
+  -- Hashed IP address, only used to rate-limit submissions
+  ip_hash    text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS scores_score_idx ON scores (score DESC, created_at);
+CREATE INDEX IF NOT EXISTS scores_ip_idx ON scores (ip_hash, created_at);
