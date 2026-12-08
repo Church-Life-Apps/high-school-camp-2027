@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { COLS, Game, VISIBLE_ROWS, type Status } from "./game/engine";
 import type { PieceType } from "./game/pieces";
 import { MAX_NAME_LENGTH, checkName } from "./game/names";
@@ -14,6 +14,14 @@ import MusicPlayer from "./MusicPlayer";
 const BEST_KEY = "hsc-stacker-best";
 const NAME_KEY = "hsc-stacker-name";
 const POLL_MS = 15_000;
+
+// Board sizing. The fixed site nav is 71px tall (Navbar). The whole game column
+// (stats bar, board, touch buttons) must fit in the visible screen below it.
+const NAV_HEIGHT = 71;
+const BOARD_BORDER = 4;
+const FIT_MARGIN = 8;
+const MIN_CELL = 12;
+const MAX_CELL = 36;
 
 // Holding a direction: first move right away, repeats start after DELAY, then every RATE ms.
 const REPEAT = {
@@ -94,15 +102,19 @@ function PiecePreview({
   slots,
   label,
   dim = false,
+  compact = false,
 }: {
   pieces: { type: PieceType; face: number }[];
   slots: number;
   label: string;
   dim?: boolean;
+  /** Smaller version for the phone stats bar */
+  compact?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const SLOT_W = 88;
-  const SLOT_H = 56;
+  const SLOT_W = compact ? 60 : 88;
+  const SLOT_H = compact ? 36 : 56;
+  const CELL = compact ? 12 : 18;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -114,7 +126,7 @@ function PiecePreview({
       const photos = faceImages();
       pieces.slice(0, slots).forEach((p, i) => {
         const photo = p.face >= 0 ? (photos[p.face] ?? null) : null;
-        drawPreviewPiece(ctx, p.type, photo, 0, i * SLOT_H, SLOT_W, SLOT_H, 18);
+        drawPreviewPiece(ctx, p.type, photo, 0, i * SLOT_H, SLOT_W, SLOT_H, CELL);
       });
     };
     draw();
@@ -122,11 +134,11 @@ function PiecePreview({
     const pending = faceImages().filter((img) => !img.complete);
     pending.forEach((img) => img.addEventListener("load", draw, { once: true }));
     return () => pending.forEach((img) => img.removeEventListener("load", draw));
-  }, [pieces, slots]);
+  }, [pieces, slots, SLOT_W, SLOT_H, CELL]);
 
   return (
-    <div className="flex flex-col items-center gap-2">
-      <span className="font-mono text-xs font-medium tracking-[0.16em]">{label}</span>
+    <div className={`flex flex-col items-center ${compact ? "gap-1" : "gap-2"}`}>
+      <span className={`font-mono font-medium tracking-[0.16em] ${compact ? "text-[10px]" : "text-xs"}`}>{label}</span>
       <canvas
         ref={canvasRef}
         aria-hidden
@@ -172,7 +184,7 @@ function TouchButton({
       onPointerCancel={onRelease}
       onLostPointerCapture={onRelease}
       onContextMenu={(e) => e.preventDefault()}
-      className={`flex h-14 touch-none items-center justify-center rounded-xl bg-white/10 font-mono text-lg font-semibold text-white select-none active:bg-white/25 ${className}`}
+      className={`flex h-12 touch-none items-center justify-center rounded-xl bg-white/10 font-mono text-lg font-semibold text-white select-none active:bg-white/25 ${className}`}
     >
       {children}
     </button>
@@ -183,6 +195,10 @@ function TouchButton({
 
 export default function Stacker() {
   const boardWrapRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const columnRef = useRef<HTMLDivElement>(null);
+  // Invisible element that is 100svh tall: the visible height with the browser's toolbars showing
+  const screenProbeRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef<Game | null>(null);
   const heldRef = useRef<Partial<Record<HeldKey, { elapsed: number; repeats: number }>>>({});
@@ -253,11 +269,13 @@ export default function Stacker() {
       })
       .catch(() => {});
 
-    const wrap = boardWrapRef.current;
-    if (wrap) {
-      const rect = wrap.getBoundingClientRect();
-      if (rect.top < 72 || rect.bottom > window.innerHeight) {
-        wrap.scrollIntoView({ block: "center", behavior: "smooth" });
+    // Bring the whole game column into view just below the fixed nav
+    const column = columnRef.current;
+    if (column) {
+      const rect = column.getBoundingClientRect();
+      const screenH = screenProbeRef.current?.offsetHeight || window.innerHeight;
+      if (rect.top < NAV_HEIGHT || rect.bottom > screenH) {
+        window.scrollTo({ top: window.scrollY + rect.top - NAV_HEIGHT - FIT_MARGIN, behavior: "smooth" });
       }
     }
   }, [music]);
@@ -281,6 +299,51 @@ export default function Stacker() {
   useEffect(() => {
     if (hud.status === "playing" || hud.status === "clearing") music.setLevel(hud.level);
   }, [hud.level, hud.status, music]);
+
+  // --- Board size ---------------------------------------------------------------
+  // Pick a whole-pixel square size so the entire game column (stats bar, board and
+  // touch buttons) fits on screen below the nav. Uses 100svh, the height with the
+  // browser's toolbars showing, so nothing ends up behind Safari's bottom bar.
+
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const column = columnRef.current;
+    const wrap = boardWrapRef.current;
+    const canvas = canvasRef.current;
+    const probe = screenProbeRef.current;
+    if (!root || !column || !wrap || !canvas || !probe) return;
+
+    let current = 0;
+    const fit = () => {
+      const screenH = probe.offsetHeight || window.innerHeight;
+      // Everything in the column except the board (stats bar, buttons, gaps)
+      const others = column.offsetHeight - wrap.offsetHeight;
+      // Desktop: three columns, the middle one sized by the board itself, so use the max.
+      // Phones and tablets: one column, so the board can use the full width.
+      const threeColumns = getComputedStyle(root).gridTemplateColumns.trim().split(/\s+/).length > 1;
+      const availW = (threeColumns ? MAX_CELL * COLS + BOARD_BORDER * 2 : root.clientWidth) - BOARD_BORDER * 2;
+      const availH = screenH - NAV_HEIGHT - FIT_MARGIN * 2 - others - BOARD_BORDER * 2;
+      const cell = Math.max(
+        MIN_CELL,
+        Math.floor(Math.min(availW / COLS, availH / VISIBLE_ROWS, MAX_CELL)),
+      );
+      if (cell === current) return;
+      current = cell;
+      const w = `${cell * COLS}px`;
+      const h = `${cell * VISIBLE_ROWS}px`;
+      wrap.style.width = w;
+      wrap.style.height = h;
+      canvas.style.width = w;
+      canvas.style.height = h;
+    };
+
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(root);
+    observer.observe(column);
+    observer.observe(probe);
+    return () => observer.disconnect();
+  }, []);
 
   // --- Game loop and drawing ---------------------------------------------------
 
@@ -419,7 +482,7 @@ export default function Stacker() {
     const onKeyDown = (e: KeyboardEvent) => {
       const game = gameRef.current;
       if (!game) return;
-      const target = e.target as HTMLElement | null;
+      const target = e.target instanceof Element ? e.target : null;
       if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
 
       if (e.code === "KeyM") {
@@ -563,7 +626,7 @@ export default function Stacker() {
   const playing = hud.status === "playing" || hud.status === "clearing";
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[1fr_auto_1fr] lg:gap-10">
+    <div ref={rootRef} className="grid items-start gap-8 lg:grid-cols-[1fr_auto_1fr] lg:gap-10">
       {/* LEFT: hold + stats (desktop) */}
       <aside className="hidden flex-col items-end gap-8 lg:flex">
         <div className="rounded-xl border-4 border-white/80 px-5 py-4">
@@ -578,32 +641,34 @@ export default function Stacker() {
       </aside>
 
       {/* CENTER: board */}
-      <div className="flex flex-col items-center gap-4">
+      <div
+        ref={screenProbeRef}
+        aria-hidden
+        className="pointer-events-none invisible fixed top-0 left-0 h-svh w-px"
+      />
+      <div ref={columnRef} className="flex flex-col items-center gap-3 lg:gap-4">
         {/* Compact bar (mobile / tablet) */}
         <div className="flex w-full max-w-[420px] items-center justify-between gap-3 lg:hidden">
-          <PiecePreview label="HOLD" pieces={holdPieces} slots={1} dim={hud.holdUsed} />
+          <PiecePreview label="HOLD" pieces={holdPieces} slots={1} dim={hud.holdUsed} compact />
           <div className="grid grid-cols-3 gap-4 text-center sm:gap-6">
             <Stat label="SCORE" value={fmt(hud.score)} />
             <Stat label="LEVEL" value={String(hud.level)} />
             <Stat label="LINES" value={String(hud.lines)} />
           </div>
-          <PiecePreview label="NEXT" pieces={nextPieces} slots={1} />
+          <PiecePreview label="NEXT" pieces={nextPieces} slots={1} compact />
         </div>
 
         <div
           ref={boardWrapRef}
-          className="relative overflow-hidden rounded-xl border-4 border-white shadow-2xl"
-          style={{
-            width: "min(calc(100% - 8px), max(240px, min(360px, calc((100svh - 10rem) / 2))))",
-            aspectRatio: `${COLS} / ${VISIBLE_ROWS}`,
-            boxSizing: "content-box",
-          }}
+          className="relative shrink-0 overflow-hidden rounded-xl border-4 border-white shadow-2xl"
+          // Exact pixel size is set by the fit effect; this is only the first-paint size
+          style={{ width: 240, height: 480, boxSizing: "content-box" }}
         >
           <canvas
             ref={canvasRef}
             role="img"
             aria-label={`Game board. Score ${hud.score}, level ${hud.level}, ${hud.lines} lines.`}
-            className="block size-full touch-none"
+            className="block touch-none"
             onPointerDown={onBoardPointerDown}
             onPointerMove={onBoardPointerMove}
             onPointerUp={onBoardPointerUp}
@@ -712,20 +777,19 @@ export default function Stacker() {
           <TouchButton label="Move left" onPress={() => press("left")} onRelease={() => release("left")}>
             ←
           </TouchButton>
-          <TouchButton
-            label="Move down"
-            onPress={() => press("down")}
-            onRelease={() => release("down")}
-            className="col-span-2"
-          >
+          <TouchButton label="Move down" onPress={() => press("down")} onRelease={() => release("down")}>
             ↓
           </TouchButton>
           <TouchButton label="Move right" onPress={() => press("right")} onRelease={() => release("right")}>
             →
           </TouchButton>
+          <TouchButton label={hud.status === "paused" ? "Resume" : "Pause"} onPress={togglePause}>
+            <span className="text-sm">{hud.status === "paused" ? "▶" : "❚❚"}</span>
+          </TouchButton>
         </div>
 
-        <div className="flex gap-3">
+        {/* Pause link for keyboard players (touch players have the Pause button above) */}
+        <div className="hidden gap-3 pointer-fine:flex">
           {playing || hud.status === "paused" ? (
             <button
               type="button"
