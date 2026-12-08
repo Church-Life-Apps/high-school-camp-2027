@@ -228,6 +228,69 @@ describe("line clears", () => {
   });
 });
 
+describe("streak bonus", () => {
+  function emptyBoard(game: Game) {
+    for (let y = 0; y < ROWS; y++) game.board[y] = Array<Cell>(COLS).fill(null);
+  }
+
+  /** Clears one line with a vertical I and returns the points it earned (minus drop points). */
+  function clearOne(game: Game) {
+    emptyBoard(game);
+    fillRow(game, ROWS - 1, [0]);
+    force(game, "I", 0, 10);
+    game.rotate(1);
+    while (game.cellsOf(game.active!)[0][0] > 0) game.moveLeft();
+    const before = game.score + (game.ghostY() - game.active!.y) * 2;
+    game.hardDrop();
+    game.tick(CLEAR_ANIMATION_MS);
+    return game.score - before;
+  }
+
+  function placeWithoutClearing(game: Game) {
+    emptyBoard(game);
+    force(game, "O");
+    game.hardDrop();
+  }
+
+  it("adds 50 × (streak − 1) × level for clears in a row", () => {
+    const game = newGame();
+    expect(clearOne(game)).toBe(100);
+    expect(game.streak).toBe(1);
+    expect(game.lastStreakBonus).toBe(0);
+    expect(clearOne(game)).toBe(100 + 50);
+    expect(game.streak).toBe(2);
+    expect(clearOne(game)).toBe(100 + 100);
+    expect(game.lastStreakBonus).toBe(100);
+  });
+
+  it("resets when a piece clears nothing", () => {
+    const game = newGame();
+    clearOne(game);
+    clearOne(game);
+    placeWithoutClearing(game);
+    expect(game.streak).toBe(0);
+    expect(game.lastStreakBonus).toBe(0);
+    expect(clearOne(game)).toBe(100);
+  });
+
+  it("multiplies by level", () => {
+    const game = newGame();
+    game.level = 3;
+    game.lines = 20;
+    clearOne(game);
+    expect(clearOne(game)).toBe(100 * 3 + 50 * 3);
+  });
+
+  it("restarts with a new game", () => {
+    const game = newGame();
+    clearOne(game);
+    clearOne(game);
+    game.start();
+    expect(game.streak).toBe(0);
+    expect(game.clearId).toBe(0);
+  });
+});
+
 describe("game over", () => {
   it("ends when a new piece can't appear", () => {
     const game = newGame();
@@ -265,6 +328,11 @@ describe("scoreIsPlausible", () => {
 
   it("rejects a level that doesn't match the lines", () => {
     expect(scoreIsPlausible({ score: 1000, lines: 5, level: 7, elapsedMs: 60_000 })).toBe(false);
+  });
+
+  it("allows scores that include streak bonuses", () => {
+    // 30 singles in streaks of 6 at level 4: 30 × 100 × 4 + 5 × (50+100+150+200+250) × 4
+    expect(scoreIsPlausible({ score: 12_000 + 15_000, lines: 30, level: 4, elapsedMs: 5 * 60_000 })).toBe(true);
   });
 
   it("rejects too many lines for the time played", () => {
@@ -305,11 +373,11 @@ describe("checkName", () => {
 
 describe("music speed", () => {
   it("speeds up with the level and caps at 1.5×", async () => {
-    const { rateForLevel } = await import("../music");
-    expect(rateForLevel(1)).toBe(1);
-    expect(rateForLevel(10)).toBeCloseTo(1.27);
-    expect(rateForLevel(17)).toBeCloseTo(1.48);
-    expect(rateForLevel(30)).toBe(1.5);
-    expect(rateForLevel(0)).toBe(1);
+    const { rateForLevelsGained } = await import("../music");
+    expect(rateForLevelsGained(0)).toBe(1);
+    expect(rateForLevelsGained(9)).toBeCloseTo(1.36);
+    expect(rateForLevelsGained(12)).toBeCloseTo(1.48);
+    expect(rateForLevelsGained(30)).toBe(1.5);
+    expect(rateForLevelsGained(-3)).toBe(1);
   });
 });

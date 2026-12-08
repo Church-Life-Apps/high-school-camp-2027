@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { TRACKS, rateForLevel } from "./music";
+import { TRACKS, rateForLevelsGained } from "./music";
 import { getMusicSettings, updateMusicSettings, useMusicSettings } from "./musicSettings";
 
 const RATE_EASE_MS = 1500;
@@ -79,6 +79,9 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   const loadedRef = useRef(false);
   const pausedByGameRef = useRef(false);
   const rateRef = useRef({ value: 1, frame: 0 });
+  // The game's current level, and the level when the current song began
+  const levelRef = useRef(1);
+  const songStartLevelRef = useRef(1);
 
   const enabled = TRACKS.length > 0;
 
@@ -106,10 +109,12 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
       const index = orderRef.current[pos];
       audio.src = TRACKS[index].src;
       audio.loop = TRACKS.length === 1;
-      // Changing the source resets the speed, so set it again
-      applyRate(rateRef.current.value);
+      // Each new song starts back at normal speed
+      cancelAnimationFrame(rateRef.current.frame);
+      songStartLevelRef.current = levelRef.current;
+      applyRate(1);
       loadedRef.current = true;
-      setState((s) => ({ ...s, trackIndex: index }));
+      setState((s) => ({ ...s, trackIndex: index, rate: 1 }));
     },
     [applyRate, enabled],
   );
@@ -177,7 +182,8 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
 
   const setLevel = useCallback(
     (level: number) => {
-      const target = rateForLevel(level);
+      levelRef.current = level;
+      const target = rateForLevelsGained(level - songStartLevelRef.current);
       const rate = rateRef.current;
       cancelAnimationFrame(rate.frame);
       setState((s) => (s.rate === target ? s : { ...s, rate: target }));
@@ -203,6 +209,8 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
         if (!enabled) return;
         // New game: back to normal speed right away
         cancelAnimationFrame(rateRef.current.frame);
+        levelRef.current = 1;
+        songStartLevelRef.current = 1;
         applyRate(1);
         setState((s) => ({ ...s, rate: 1 }));
         pausedByGameRef.current = false;

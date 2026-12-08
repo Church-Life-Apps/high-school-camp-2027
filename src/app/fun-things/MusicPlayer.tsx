@@ -105,7 +105,7 @@ export default function MusicPlayer() {
         {rate > 1 && (
           <span
             key={rate}
-            title="The music speeds up as the levels go up"
+            title="The music speeds up as the levels go up, and starts over at normal speed with each new song"
             className="ml-auto rounded-full bg-hsc-pink px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums motion-safe:animate-fade-in"
           >
             {rateLabel}

@@ -10,6 +10,8 @@ export const MAX_LOCK_RESETS = 15;
 export const CLEAR_ANIMATION_MS = 300;
 export const LINES_PER_LEVEL = 10;
 export const LINE_POINTS = [0, 100, 300, 500, 800];
+/** Bonus × (streak − 1) × level for each piece in a row that clears lines. */
+export const STREAK_POINTS = 50;
 
 /** A settled square on the board. `face` is an index into the photo list, or -1 for none. */
 export type Cell = { type: PieceType; face: number } | null;
@@ -25,7 +27,7 @@ export type ActivePiece = {
 export type Status = "ready" | "playing" | "paused" | "clearing" | "over";
 
 export function fallInterval(level: number) {
-  return Math.max(50, Math.round(1000 * Math.pow(0.85, level - 1)));
+  return Math.max(50, Math.round(1000 * Math.pow(0.83, level - 1)));
 }
 
 export function emptyBoard(): Cell[][] {
@@ -54,6 +56,12 @@ export class Game {
   clearTimer = 0;
   /** Number of lines in the most recent clear, for UI feedback. */
   lastClear = 0;
+  /** Pieces in a row that each cleared at least one line. */
+  streak = 0;
+  /** Streak points added by the most recent clear (0 when none). */
+  lastStreakBonus = 0;
+  /** Goes up on every finished clear, so the UI can tell clears apart. */
+  clearId = 0;
 
   private fallTimer = 0;
   private lockTimer = 0;
@@ -81,6 +89,9 @@ export class Game {
     this.level = 1;
     this.clearingRows = [];
     this.lastClear = 0;
+    this.streak = 0;
+    this.lastStreakBonus = 0;
+    this.clearId = 0;
     this.status = "playing";
     this.fillQueue();
     this.spawn(this.takeNext(), this.randomFace());
@@ -295,6 +306,8 @@ export class Game {
       this.status = "clearing";
     } else {
       this.lastClear = 0;
+      this.streak = 0;
+      this.lastStreakBonus = 0;
       this.spawn(this.takeNext(), this.randomFace());
     }
   }
@@ -305,7 +318,10 @@ export class Game {
     const fresh = Array.from({ length: count }, () => Array<Cell>(COLS).fill(null));
     this.board = [...fresh, ...remaining];
 
-    this.score += LINE_POINTS[count] * this.level;
+    this.streak += 1;
+    this.lastStreakBonus = this.streak > 1 ? STREAK_POINTS * (this.streak - 1) * this.level : 0;
+    this.score += LINE_POINTS[count] * this.level + this.lastStreakBonus;
+    this.clearId += 1;
     this.lines += count;
     this.level = Math.floor(this.lines / LINES_PER_LEVEL) + 1;
     this.lastClear = count;
