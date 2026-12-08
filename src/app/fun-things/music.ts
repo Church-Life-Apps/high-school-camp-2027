@@ -20,10 +20,11 @@ export const TRACKS: Track[] = [
   }
 ];
 
-// The music speeds up as the levels rise (and the pieces fall faster).
-export const RATE_PER_LEVEL = 0.03;
+// The music speeds up as the levels rise (and the pieces fall faster). Each new
+// song starts back at normal speed, then speeds up with the levels gained since.
+export const RATE_PER_LEVEL = 0.04;
 export const MAX_RATE = 1.5;
 
-export function rateForLevel(level: number) {
-  return Math.min(MAX_RATE, 1 + Math.max(0, level - 1) * RATE_PER_LEVEL);
+export function rateForLevelsGained(gained: number) {
+  return Math.min(MAX_RATE, 1 + Math.max(0, gained) * RATE_PER_LEVEL);
 }

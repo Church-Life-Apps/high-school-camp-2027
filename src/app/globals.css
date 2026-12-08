@@ -45,6 +45,42 @@
     }
   }
 
+  /* Fun Things streak bonus popup */
+  --animate-streak-pop: streak-pop 1100ms ease-out forwards;
+  --animate-streak-fade: streak-fade 1100ms ease-out forwards;
+
+  @keyframes streak-pop {
+    0% {
+      opacity: 0;
+      transform: translateY(12px) scale(0.6);
+    }
+    15% {
+      opacity: 1;
+      transform: translateY(0) scale(1.15);
+    }
+    30% {
+      transform: translateY(0) scale(1);
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-24px) scale(1);
+    }
+  }
+
+  @keyframes streak-fade {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    15%,
+    70% {
+      opacity: 1;
+    }
+  }
+
   /* Fun Things music player equalizer bars */
   --animate-eq: eq 0.9s ease-in-out infinite;
 

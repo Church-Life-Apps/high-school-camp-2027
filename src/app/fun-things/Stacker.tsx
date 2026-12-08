@@ -10,6 +10,7 @@ import { makesBoard, type LeaderboardEntry, type LeaderboardResponse } from "./l
 import { startRun, submitScore } from "./actions";
 import { useMusicControls } from "./MusicContext";
 import MusicPlayer from "./MusicPlayer";
+import { playLevelUp, playStreak } from "./sfx";
 
 const BEST_KEY = "hsc-stacker-best";
 const NAME_KEY = "hsc-stacker-name";
@@ -40,6 +41,8 @@ type Hud = {
   hold: { type: PieceType; face: number } | null;
   holdUsed: boolean;
   next: PieceType[];
+  /** The most recent streak bonus, shown as a popup on the board. */
+  streak: { id: number; count: number; bonus: number } | null;
 };
 
 const INITIAL_HUD: Hud = {
@@ -51,6 +54,7 @@ const INITIAL_HUD: Hud = {
   hold: null,
   holdUsed: false,
   next: [],
+  streak: null,
 };
 
 type SubmitState =
@@ -214,6 +218,7 @@ export default function Stacker() {
   const leaderboard = useLeaderboard();
   const music = useMusicControls();
   const prevStatusRef = useRef<Status>("ready");
+  const prevLevelRef = useRef(1);
 
   // --- Actions --------------------------------------------------------------
 
@@ -295,9 +300,14 @@ export default function Stacker() {
     if (hud.status === "over") music.setLevel(1);
   }, [hud.status, music]);
 
-  // Faster pieces, faster music
+  // Faster pieces, faster music, and a chime on each level-up
   useEffect(() => {
-    if (hud.status === "playing" || hud.status === "clearing") music.setLevel(hud.level);
+    const prevLevel = prevLevelRef.current;
+    prevLevelRef.current = hud.level;
+    if (hud.status === "playing" || hud.status === "clearing") {
+      music.setLevel(hud.level);
+      if (hud.level > prevLevel) playLevelUp();
+    }
   }, [hud.level, hud.status, music]);
 
   // --- Board size ---------------------------------------------------------------
@@ -373,6 +383,7 @@ export default function Stacker() {
     let raf = 0;
     let last = performance.now();
     let lastKey = "";
+    let lastClearId = game.clearId;
     let prevStatus: Status = game.status;
 
     const frame = (now: number) => {
@@ -420,8 +431,15 @@ export default function Stacker() {
         if (ctx) drawBoard(ctx, game, size.cell, photos);
       }
 
+      // A new streak bonus: play the blip once
+      if (game.clearId !== lastClearId) {
+        lastClearId = game.clearId;
+        if (game.lastStreakBonus > 0) playStreak(game.streak);
+      }
+
       const next = game.upcoming(3);
       const key = [
+        game.clearId,
         game.status,
         game.score,
         game.lines,
@@ -443,6 +461,10 @@ export default function Stacker() {
           hold: game.hold ? { ...game.hold } : null,
           holdUsed: game.holdUsed,
           next,
+          streak:
+            game.lastStreakBonus > 0
+              ? { id: game.clearId, count: game.streak, bonus: game.lastStreakBonus }
+              : null,
         });
         if (!nameLoaded) {
           nameLoaded = true;
@@ -676,6 +698,30 @@ export default function Stacker() {
           />
 
           {/* Overlays */}
+          {/* Streak popup: stays mounted (faded out) so pausing doesn't replay it */}
+          {hud.streak && (
+            <div
+              key={hud.streak.id}
+              aria-live="polite"
+              className="pointer-events-none absolute inset-x-0 top-[18%] flex animate-streak-pop flex-col items-center text-center opacity-0 motion-reduce:animate-streak-fade"
+            >
+              <p
+                className="font-display leading-none text-hsc-cyan"
+                style={{
+                  fontSize: `${1.4 + Math.min(hud.streak.count, 6) * 0.2}rem`,
+                  textShadow: "0 0 12px rgba(137, 255, 249, 0.8), 0 2px 0 rgba(0, 0, 0, 0.5)",
+                }}
+              >
+                STREAK ×{hud.streak.count}
+              </p>
+              <p
+                className="mt-1 font-mono text-lg font-semibold text-white"
+                style={{ textShadow: "0 2px 4px rgba(0, 0, 0, 0.7)" }}
+              >
+                +{fmt(hud.streak.bonus)}
+              </p>
+            </div>
+          )}
           {hud.status === "ready" && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 bg-hsc-navy/80 p-6 text-center backdrop-blur-sm">
               <p className="font-display text-2xl leading-tight">READY TO STACK?</p>
