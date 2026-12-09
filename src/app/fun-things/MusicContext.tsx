@@ -77,7 +77,6 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   const orderRef = useRef<number[]>(TRACKS.map((_, i) => i));
   const posRef = useRef(0);
   const loadedRef = useRef(false);
-  const pausedByGameRef = useRef(false);
   const rateRef = useRef({ value: 1, frame: 0 });
   // The game's current level, and the level when the current song began
   const levelRef = useRef(1);
@@ -133,6 +132,11 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
         orderRef.current = TRACKS.map((_, i) => i);
         load(first);
       }
+    } else if (audio.error) {
+      // The song failed to load earlier (a network hiccup, or the download was
+      // dropped while the tab was in the background). The element stays broken and
+      // rejects every play() until its source is set again, so reload it.
+      load(posRef.current);
     }
     audio.play().catch(() => {
       // Blocked (no user action yet) or interrupted; the play button still works
@@ -213,27 +217,21 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
         songStartLevelRef.current = 1;
         applyRate(1);
         setState((s) => ({ ...s, rate: 1 }));
-        pausedByGameRef.current = false;
         if (!getMusicSettings().off) play();
       },
       pauseForGame() {
-        const audio = audioRef.current;
-        if (audio && !audio.paused) {
-          pausedByGameRef.current = true;
-          audio.pause();
-        }
+        audioRef.current?.pause();
       },
       resumeForGame() {
-        if (pausedByGameRef.current) {
-          pausedByGameRef.current = false;
-          play();
-        }
+        // Music plays during a game unless the visitor turned it off. Don't go by
+        // whether it was playing at the pause: the browser may have stopped it on
+        // its own first (e.g. when the tab was hidden).
+        if (!getMusicSettings().off) play();
       },
       setLevel,
       togglePlay() {
         const audio = audioRef.current;
         if (!audio) return;
-        pausedByGameRef.current = false;
         if (audio.paused) {
           updateMusicSettings({ off: false });
           play();

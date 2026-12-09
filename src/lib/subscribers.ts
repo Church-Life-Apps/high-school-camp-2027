@@ -63,6 +63,11 @@ export async function startSubscription(email: string): Promise<string | null> {
   return (rows[0]?.token as string | undefined) ?? null;
 }
 
+export async function isActiveSubscriber(email: string): Promise<boolean> {
+  const rows = await db()`SELECT 1 FROM subscribers WHERE email = ${email} AND status = 'active'`;
+  return rows.length > 0;
+}
+
 /** Lets the visitor try again right away if the confirmation email failed to send. */
 export async function clearCooldown(email: string) {
   await db()`UPDATE subscribers SET token_sent_at = 'epoch' WHERE email = ${email} AND status = 'pending'`;
