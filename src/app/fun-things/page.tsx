@@ -73,7 +73,7 @@ export default function FunThingsPage() {
             SERVING ONES <span className="text-hsc-pink">STACKER</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl font-sans text-base font-medium text-white/90 sm:text-lg">
-            Stack the blocks, clear the lines, and get your name on the leaderboard.
+            See how you stack against HS camp serving ones in a game of Tetris
           </p>
         </header>
 

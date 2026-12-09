@@ -300,6 +300,23 @@ export default function Stacker() {
     if (hud.status === "over") music.setLevel(1);
   }, [hud.status, music]);
 
+  // A hidden tab pauses the game (see the game loop), but the status above only
+  // updates on the next animation frame, and those don't run in a hidden tab. So
+  // pause the music right away here. Resume brings it back as usual.
+  useEffect(() => {
+    const onVisibility = () => {
+      const status = gameRef.current?.status;
+      if (
+        document.visibilityState === "hidden" &&
+        (status === "playing" || status === "clearing" || status === "paused")
+      ) {
+        music.pauseForGame();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [music]);
+
   // Faster pieces, faster music, and a chime on each level-up
   useEffect(() => {
     const prevLevel = prevLevelRef.current;

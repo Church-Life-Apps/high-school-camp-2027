@@ -36,7 +36,7 @@ export default function Footer() {
 
             <div className="flex w-full flex-col gap-5 md:w-[467px]">
               <p className="max-w-[272px] font-sans text-sm leading-normal font-medium text-white">
-                Send yourself a future reminder to sign up for the next High School Camp.
+                Sign up for email updates as the camp gets closer.
               </p>
               <ReminderForm />
             </div>
