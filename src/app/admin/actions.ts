@@ -13,6 +13,7 @@ import { removeScore } from "../../lib/leaderboard";
 
 export type LoginState = { error?: string };
 
+
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const password = formData.get("password");
   if (typeof password !== "string" || !passwordMatches(password)) {
