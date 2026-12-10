@@ -26,7 +26,7 @@ const formatDate = (d: Date | null) => (d ? dateFormat.format(d) : "—");
 
 export default function AdminPage() {
   return (
-    <section className="min-h-screen bg-hsc-cream px-page pt-32 pb-24 text-hsc-ink">
+    <section className="min-h-screen bg-hsc-cream px-page pt-16 pb-24 text-hsc-ink">
       <div className="mx-auto flex max-w-[1408px] flex-col gap-10">
         <h1 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-none">EMAIL LIST</h1>
         {/* Reading the session cookie is request data, so it streams in behind Suspense */}

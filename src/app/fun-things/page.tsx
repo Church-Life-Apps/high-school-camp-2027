@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image, { type StaticImageData } from "next/image";
 import type { CSSProperties } from "react";
-import Banner from "../components/Banner";
+import MainNav from "../components/MainNav";
 import Stacker from "./Stacker";
 import { MusicProvider } from "./MusicContext";
 
@@ -39,6 +39,7 @@ const ACCENTS: Accent[] = [
 export default function FunThingsPage() {
   return (
     <>
+      <MainNav type="full" current="fun-things" />
       <div className="relative overflow-hidden bg-info-gradient text-white">
         {/* Floating accents */}
         <div aria-hidden className="pointer-events-none absolute inset-0 hidden md:block">
@@ -66,7 +67,7 @@ export default function FunThingsPage() {
         </div>
 
         {/* Header */}
-        <header className="relative px-page pt-[clamp(7rem,9vw,9rem)] pb-[clamp(2rem,3vw,3rem)] text-center">
+        <header className="relative px-page pt-[clamp(3rem,5vw,5rem)] pb-[clamp(2rem,3vw,3rem)] text-center">
           <p className="font-mono text-xs font-medium tracking-[0.16em] sm:text-sm">FUN THINGS</p>
           <h1 className="mx-auto mt-4 max-w-[1100px] font-display text-[clamp(2rem,6vw,5.5rem)] leading-[0.95]">
             <span className="block text-[0.45em] tracking-[0.08em] text-hsc-cyan">HS CAMP</span>
@@ -86,7 +87,6 @@ export default function FunThingsPage() {
           </div>
         </section>
       </div>
-      <Banner />
     </>
   );
 }

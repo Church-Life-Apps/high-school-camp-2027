@@ -1,411 +1,264 @@
-# Layout Specification — HSC Desktop (1728 × 1117)
+# Layout
 
-**Source frame:** `HSC Desktop (1728 x 1117)` · node `112:6937` · page `HSC`
-**Figma file:** https://www.figma.com/design/n9UhKIQ9lMyYH2O8P5BLja/HSC-Hype-Site?node-id=112-6937
-**Scope:** this frame only. Nothing outside it is documented.
+All measurements are Figma px at a 1728 px page width. Every page frame is a vertical auto-layout stack with 0 gap. Sections stack edge to edge and each one owns its own padding and background. See [README → conventions](README.md#2-conventions-in-these-docs) for markers and auto-layout terms.
 
-## How to read this document
+## Shared layout rules
 
-| Tag | Meaning |
-|---|---|
-| **Explicit** | Value read directly from the Figma file. |
-| **Inferred** | A reasonable reading of the design, not stated in Figma. Confirm before relying on it. |
-| **Flag** | Ambiguous, missing, or inconsistent. Needs a designer answer. |
+| Rule | Value | Source |
+|---|---|---|
+| Design width | 1728 px | All page frames |
+| Standard content column | **1280 px** = 1728 − 2 × **224** px side padding | Homepage hero, Perks, Testimony; Past Years Memories |
+| Footer content column | **1480 px** = 1728 − 2 × **124** px | Footer |
+| Section stacking | Vertical, gap 0, sections full-bleed | All pages |
+| Page clips overflow | Yes. Page frames clip, and decorative elements deliberately bleed past section edges (badges, carousels) | All pages |
+| Page canvas color | `#EEEEEE` (Homepage frame fill; covered by sections) | `332:2185` |
 
-Unless stated otherwise, every number below is **Explicit** and in **px**. Figma has no `rem`; where `rem` is shown it assumes a 16px root (**Inferred**). Figma letter-spacing percentages are shown as `em` (4% = `0.04em`). Figma line-height `AUTO` means the font's default (`line-height: normal`).
-
-Each section has a Figma link that opens that section on the canvas. Screenshots could not be saved into these files, so the node links are the visual reference.
+**[Inferred]** The page needs `overflow-x: hidden` (or equivalent) because several elements are positioned outside their sections on purpose (see "Overflow / bleed" notes below).
 
 ---
 
-## 1. Frame overview
+## Homepage · `332:2185` · 1728 × 3810
 
-| Property | Value | Notes |
-|---|---|---|
-| Frame size | 1728 × **2460** px | **Flag:** the frame is *named* "1728 x 1117" but is 2460px tall. Width (1728) is what matters; 1117 appears to be a leftover name. |
-| Frame fill | `#f1eeec` | Explicit |
-| Clips content | Yes | |
-| Root layout | None (absolute) | Root has two children: `Body` and `Nav`. `Nav` is positioned over `Body` at (0, 0). |
-| Prototype interactions | None defined | See §9. |
-| Variables | None bound | The file has no variable collections. |
+![Homepage](screenshots/page-homepage.png)
 
-### Hierarchy
+| # | Section | Node | Height | Background | Padding (T R B L) | Notes |
+|---|---|---|---|---|---|---|
+| 1 | Action Banner (component) | `420:12292` | 41 (hug) | `#0055FF` | 4 0 4 0 | [Action Banner](components.md#action-banner) |
+| 2 | Hero Div | `334:4755` | **798 fixed** | Photo `home-hero.png`, cover (Figma `FILL`) | 72 224 72 224 (inner "Padding Section") | Content is **bottom-aligned** |
+| 3 | Timer Banner Div | `334:4800` | 125 (hug) | per cell | — | 4 equal columns |
+| 4 | Main Navigation · Type=Minimal | `415:10971` | 61 (hug) | per button | — | [Main Navigation](components.md#main-navigation) |
+| 5 | Perks Div | `335:5015` | 769 (hug) | `#0055FF` | 164 224 164 224 | Clips |
+| 6 | Details Div | `336:5247` | **520 fixed** | `#F5F5F5` (covered) | 0 | 2 columns 50/50 |
+| 7 | Testimony Div | `337:5308` | 893 (hug) | `#FFD437` | 184 224 184 224 | Clips |
+| 8 | Footer Banner (component) | `343:6959` | 47 (hug) | — | — | [Footer Banner](components.md#footer-banner) |
+| 9 | Footer | `341:6402` | **556.19 fixed** | `#1E0051` | 124 124 56 124 | Shared by all pages ([Footer](#footer-shared)) |
+
+### 2 · Hero Div · `334:4755`
 
 ```
-HSC Desktop (1728 x 1117)           112:6937   1728 × 2460
-├── Body                            112:6938   vertical stack, 1728 × 2460
-│   ├── Hero                        112:6939   1728 × 721
-│   ├── Banner (instance)           136:12903  1728 × 77
-│   ├── Info Div                    112:6991   1728 × 616
-│   ├── Verse Div                   168:5202   1728 × 493
-│   ├── Footer (main)               168:3309   1728 × 472
-│   └── Footer (bottom bar)         168:3341   1728 × 81
-└── Nav                             112:7106   1728 × 71   (overlays top of Hero)
+Hero Div (1728×798, bg image cover)
+└─ Padding Section (fill, pad 72/224, vertical, justify-end)
+   ├─ Main (1280 wide, vertical, gap 56)
+   │  ├─ Title          text
+   │  └─ Button         "REGISTER NOW"
+   ├─ Arrow Animation   ABSOLUTE 76×76
+   └─ Badge Animation   ABSOLUTE 282×282, rotated −15°
 ```
 
-Body sections stack top to bottom with **0 gap**: y = 0 · 721 · 798 · 1414 · 1907 · 2379.
+| Element | Spec |
+|---|---|
+| Title `334:4757` | "HIGH  SCHOOL  CAMP 2027" ⚠ Q-14 · Bacalar Ultra Expanded 96/100%, UPPER, `#27D7FF`, **blend: hard-light** · fills 1280 width, wraps to 3 lines (288 tall) |
+| Gap title → button | 56 |
+| Button `334:4758` | Hug 356 × 60 · pad 16 32 · bg `#27D7FF` · radius 4 · label Bacalar Ultra Expanded 24 UPPER `#000000`. No hover variant. ⚠ Q-8 |
+| Arrow Animation `366:8451` | 76 × 76, absolute, **right 48 / bottom 48** within hero · stroke 4 px inside `#27D7FF`, radius 4 · **blend: hard-light** · glyph "↓" Inter Medium 36 `#77FFFA`, centered. The screenshot renders the stroke as corner brackets; the dash pattern was not captured, so match the screenshot. ⚠ Q-5 (animation) |
+| Badge Animation `366:8455` | 282 × 282 circle, rotation −15°, absolute at x 1511.3, y −96.7 relative to hero. **It overflows the top of the hero and overlaps the Action Banner**, so it must sit above the banner in stacking order. See [assets → badges](assets.md#vectors--icons). ⚠ Q-5, Q-9 |
 
-### Section summary
+### 3 · Timer Banner Div · `334:4800`
 
-| Section | Node | Size (px) | Width behaviour | Height behaviour | Padding T / R / B / L |
+Horizontal row of four cells, each `FILL` (432 at 1728) × 125. Cell: vertical, **pad 12 0 12 0, gap 12**, centered, clips.
+
+| Cell | Node | Background | Label | Value (sample) | Unit |
 |---|---|---|---|---|---|
-| Nav | `112:7106` | 1728 × 71 | Fixed 1728 | Hug | 24 / 160 / 12 / 160 |
-| Hero | `112:6939` | 1728 × 721 | Fill | Fixed 721 | 0 / 0 / 64 / 0 |
-| Banner | `136:12903` | 1728 × 77 | Fixed 1728 | Hug | 8 / 0 / 8 / 0 |
-| Info Div | `112:6991` | 1728 × 616 | Fill | Hug | 144 / 320 / 144 / 320 |
-| Verse Div | `168:5202` | 1728 × 493 | Fill | Hug | 144 / 320 / 224 / 320 |
-| Footer (main) | `168:3309` | 1728 × 472 | Fixed 1728 | Hug | 124 / 160 / 56 / 160 |
-| Footer (bar) | `168:3341` | 1728 × 81 | Fixed 1728 | Hug | 20 / 160 / 20 / 160 |
+| Days | `334:4780` | `#FF3C00` | THE | 221 | Days |
+| Hours | `334:4790` | `#E63600` | COUNTDOWN | 18 | Hrs |
+| Minutes | `334:4785` | `#CD3000` | TO | 25 | Mins |
+| Seconds | `334:4795` | `#B42A00` | HSC | 45 | Secs |
 
-Content widths that result from the padding: Nav/Hero/Footer content = **1408px** (1728 − 2×160). Info Div/Verse Div content = **1088px** (1728 − 2×320).
+Type: label Ubuntu Sans Mono Medium 12, letter-spacing 20%, white, centered · value Bacalar Ultra Expanded 48 white · unit Ubuntu Sans SemiBold 16 white. Value and unit are stacked with 0 gap. Values are sample data. **[Inferred]** They are a live countdown. ⚠ Q-11
+
+### 5 · Perks Div · `335:5015`
+
+| Element | Spec |
+|---|---|
+| Stack | Vertical, centered, **gap 36** between text block and card row |
+| Text block `335:5042` | Vertical, gap 16, centered |
+| Heading | "WHAT IS HSC?" Bacalar Ultra Expanded 56, UPPER, white, centered |
+| Lead | Inter Medium 20, white, centered ⚠ Q-12 |
+| Card row `335:5053` | Horizontal, **gap 20**, **height 300 fixed**; 3 cards each `FILL` (413.33 at 1280) |
+| Card | See [Perk Card](components.md#perk-card-not-a-component) |
+
+### 6 · Details Div · `336:5247`
+
+| Element | Spec |
+|---|---|
+| Layout | Horizontal, 2 children each `FILL` → 864 × 520 each |
+| Left: Picture `336:5249` | Photo `home-details-picture.jpg`, cover |
+| Right: Main `336:5250` | Vertical; [When Box](components.md#when-box--where-box) (`FILL`, 260) over [Where Box](components.md#when-box--where-box) (`FILL`, 260) |
+| Badge Animation `369:8804` | 205 × 205 circle, **rotation +15°**, absolute at x −47.04, y 6.02 relative to the section, so it bleeds off the page's left edge. ⚠ Q-5, Q-9, Q-15 |
+
+### 7 · Testimony Div · `337:5308`
+
+```
+Testimony Div (bg #FFD437, pad 184/224, clips)
+└─ Testimony Box (1280, bg #1E0051, radius 8, vertical, gap 36)
+   ├─ Header          (pad 36 124 36 64, horizontal, gap 56, align center)
+   │  ├─ Title  "Testimonies"
+   │  └─ Text   (fill, horizontal, gap 16): Icon 48×48 + paragraph
+   ├─ Carousel        (horizontal, gap 20, hug → 2400 wide)
+   └─ Scroll Button Bar (fill width, 61)
+```
+
+| Element | Spec |
+|---|---|
+| Title `418:12211` | Bacalar Ultra Expanded 36 UPPER, fill `#FFFFFF`, **blend: difference** (renders ≈ `#E1FFAE` over `#1E0051`) |
+| Icon `418:12213` | 48 × 48 star `#E1FFAE` + white figure glyph (**blend: difference**) |
+| Paragraph `418:12216` | Ubuntu Sans Regular 16/150% white, fills remaining width ⚠ Q-18 |
+| Carousel `337:5374` | 5 × [Testimony Frame](components.md#testimony-frame) (464 × 272), gap 20. Total 2400 wide, positioned x −560 relative to the 1280 box, so **it overflows both sides of the box** and is clipped by the full-width section (the screenshot shows cards running to the page edges). ⚠ Q-19 |
+| Scroll Button Bar `366:8441` | Variant `Text=None, Type=Homepage`. Sits flush to the box's bottom (its bottom corners are radius 8) |
 
 ---
 
-## 2. Nav — `112:7106`
+## Past Years template · 2024 `341:6245` / 2025 `380:9897` / 2026 `384:10320`
 
-[Open in Figma](https://www.figma.com/design/n9UhKIQ9lMyYH2O8P5BLja/HSC-Hype-Site?node-id=112-7106)
+![2024](screenshots/page-past-years-2024.png)
 
-| Property | Value |
-|---|---|
-| Position | x 0, y 0, over the top of Hero (**Explicit** geometry) |
-| Layout | Horizontal, padding 24 / 160 / 12 / 160, clips content |
-| `Nav Content` (`112:7107`) | Fill width (1408), hug height (35), `space-between`, vertically centred |
-| Left | `Logo` text |
-| Right | `Links` group (`112:7109`): horizontal, gap **64px**, items centred |
-| `Nav Links` (`112:7110`) | Horizontal, gap **56px**, 5 × `Nav Button` instances |
-| `Button` (`124:7931`) | "REGISTER", fixed width 154, hug height 35 |
+Other years: [2025](screenshots/page-past-years-2025.png) · [2026](screenshots/page-past-years-2026.png)
 
-**Flag:** sticky/fixed behaviour on scroll is not defined. Only the overlay position at the top of the page is explicit.
-
-**Logo** — text `HSC/27`, Comba Bold Ultra Wide 28px. "HSC" `#ffffff`, "/27" `#ff307c`. **Blend mode: Difference** (CSS `mix-blend-mode: difference`). The on-screen colour therefore depends on what is behind it.
-
-**Nav links** — order and labels as designed:
-
-| # | Label | Node |
-|---|---|---|
-| 1 | ‘27 Schedule | `159:13881` |
-| 2 | Music Lists | `159:13884` |
-| 3 | Past Years | `159:13887` |
-| 4 | Fun Things | `159:13890` |
-| 5 | Contact Us | `159:13893` |
-
-Each is a `Nav Button` component instance (see §8). Blend mode **Difference** is also set on each button.
-
-**Flags**
-- Link destinations are not specified (no hyperlinks set).
-- "‘27" uses a left single quote (U+2018). An apostrophe (’) may have been intended.
-- The footer lists the same links in a different order (§7).
-
----
-
-## 3. Hero — `112:6939`
-
-[Open in Figma](https://www.figma.com/design/n9UhKIQ9lMyYH2O8P5BLja/HSC-Hype-Site?node-id=112-6939)
-
-| Property | Value |
-|---|---|
-| Size | 1728 × 721, fill width, fixed height |
-| Layout | Vertical; children aligned to the **bottom** (`justify-end`); padding-bottom **64px** |
-| Background (layer 1) | Image fill, crop mode (see `assets.md`) |
-| Background (layer 2) | Linear gradient overlay, colour `#0f161b`, running **top to bottom**: 0% opacity at 50% of the height, 20% at 75%, 80% at 100% |
-| Clips content | Yes |
-
-`Hero Content` (`112:6940`): vertical, fill width, hug height (288), horizontal padding **160px**, gap 16px.
-
-**Heading** (`112:6941`) — fill width (1408), hug height:
-
-| Property | Value |
-|---|---|
-| Text | `HIGH  SCHOOL  CAMP 2027` (note the **double spaces** between "HIGH", "SCHOOL" and "CAMP" in the source text) |
-| Font | Bacalar Ultra Expanded, **96px**, line-height **100%**, letter-spacing 0 |
-| Colour | `#ffffff`; "2027" is `#ff307c` |
-| Rendered height | 288px = three lines of 96px (the text wraps to 3 lines at 1408px width) |
-
-**Flags**
-- The double spaces are in the source text. Confirm whether they are intentional.
-- One space character between "CAMP" and "2027" is coloured `#ff4f27` (orange). It is invisible, so it has no visual effect.
-
----
-
-## 4. Banner — `136:12903`
-
-[Open in Figma](https://www.figma.com/design/n9UhKIQ9lMyYH2O8P5BLja/HSC-Hype-Site?node-id=136-12903)
-
-Instance of component set `Banner`, variant **`Mode=Dark`** (§8).
-
-| Property | Value |
-|---|---|
-| Size | 1728 × 77, fixed width, hug height |
-| Fill | `#3449e4` |
-| Layout | Vertical, gap **4px**, padding 8 / 0 / 8 / 0, children centred, **clips content** |
-
-It holds two horizontal strips. Both are **wider than the banner** and are cut off at the edges:
-
-| Strip | Node | Width | Content |
-|---|---|---|---|
-| `HSC Strip` | `I136:12903;136:12162` | 2607 | 5 × text "HIGH SCHOOL CAMP " (515 × 32 each), gap 8px. Bacalar Ultra Expanded **32px**, line-height 100%, `#162adf` |
-| `Banner Strip` | `I136:12903;136:12119` | 2690 | 8 × `Banner Segment` instances, gap **16px**, height 25 |
-
-Both strips sit at negative x offsets (about −440 and −481), so the visible 1728px is a **centred window** into the overflow (**Inferred** from the offsets).
-
-**Banner segments**, in order (the same four appear twice):
-
-| # | Tag | Text | Segment variant |
-|---|---|---|---|
-| 1, 5 | HSC/24 | ALL THINGS NEW | `Date=Past, Mode=Dark` |
-| 2, 6 | HSC/25 | MORE PRECIOUS THAN GOLD | `Date=Past, Mode=Dark` |
-| 3, 7 | HSC/26 | EYEWITNESSES OF HIS MAJESTY | `Date=Past, Mode=Dark` |
-| 4, 8 | HSC/27 | TO BE ANNOUNCED | `Date=Current, Mode=Dark` |
-
-Segment internals: horizontal, gap 16px, height 25. A tag chip (radius 4px, padding 4px, Comba Bold Ultra Wide 14px, line-height 120%, white text) + "•" + label (Ubuntu Sans Mono Regular 14px, letter-spacing `0.12em`) + a closing glyph ("➤" for Past, "//" for Current). Colours are in §8.
-
-**Flags**
-- **No animation is specified.** The oversized, repeated strips suggest a looping ticker, but speed, direction and pause behaviour are not defined. Treat any movement as **Inferred** and confirm.
-- "➤" (U+27A4) may not exist in Ubuntu Sans Mono. The fallback glyph is not specified.
-
----
-
-## 5. Info Div — `112:6991`
-
-[Open in Figma](https://www.figma.com/design/n9UhKIQ9lMyYH2O8P5BLja/HSC-Hype-Site?node-id=112-6991)
-
-| Property | Value |
-|---|---|
-| Size | 1728 × 616, fill width, hug height |
-| Background | Linear gradient `#1b2dca` (0%) → `#000d83` (100%). Runs from the top-right toward the bottom-left, roughly **251deg** in CSS terms (**Inferred**: calculated from Figma's gradient transform; verify visually). |
-| Layout | Vertical, gap **40px**, padding 144 / 320 / 144 / 320, children centred horizontally |
-| Clips content | Yes |
-
-Children, top to bottom: `Event Info` (`112:6992`, 711 × 253, hug) then `Button` (`124:7934`).
-
-### Event Info — vertical, gap 56px, centred
-
-**Top row** (`112:6993`, 501 × 46): horizontal, gap **72px**, two columns. Each column is vertical, gap 8px.
-
-| Column | Label | Value |
-|---|---|---|
-| When (`112:6994`, 241 wide) | WHEN | June 30th – July 4th, 2027 |
-| Where (`112:6998`, 188 wide) | WHERE | TO BE ANNOUNCED |
-
-- Label: Ubuntu Sans Mono Medium **12px**, letter-spacing `0.16em`, `#ffffff`, centred within its column.
-- Value: Ubuntu Sans SemiBold **20px**, line-height auto, `#ffffff`.
-
-**Bottom block** (`114:7608`, 711 × 151): vertical, gap **24px**, centred.
-
-- Label: "COUNTDOWN TO HSC/27", same style as WHEN/WHERE labels.
-- `Timer` (`114:7610`, 711 × 113): horizontal, gap **36px**, padding 24 / 44 / 16 / 44, **4px white border**, radius **12px**, contents centred.
-- Contents: four countdown units separated by ":" characters.
-
-| Unit | Number (design value) | Label |
-|---|---|---|
-| Days | 221 | DAYS |
-| Hours | 18 | HRS |
-| Minutes | 25 | MINS |
-| Seconds | 45 | SECS |
-
-- Number: Bacalar Ultra Expanded **36px**, `#ffffff`. Separator ":" uses the same style.
-- Unit label: Ubuntu Sans Mono Medium **16px**, letter-spacing `0.08em`, `#ffffff`.
-- Each unit: vertical stack, gap 4px, 65px tall. Widths are 120 (Days), 80 (Hrs/Mins/Secs). Those widths come from the content; no fixed width is set.
-
-### Register button (`124:7934`)
-
-Instance of `Button` (`State=Default`). Fixed width **266px**, hug height 35, centred. Text "REGISTER FOR HSC/27". See §8.
-
-**Flags**
-- The numbers (221 / 18 / 25 / 45) are placeholders in the design. The target date/time of the countdown is **not specified** (the "WHEN" text says June 30th, 2027, but no time or time zone is given).
-- Whether the countdown ticks live is not specified (**Inferred** from its label only).
-- The button's link destination is not specified.
-
----
-
-## 6. Verse Div — `168:5202`
-
-[Open in Figma](https://www.figma.com/design/n9UhKIQ9lMyYH2O8P5BLja/HSC-Hype-Site?node-id=168-5202)
-
-| Property | Value |
-|---|---|
-| Size | 1728 × 493, fill width, hug height |
-| Background | `#f1eeec` |
-| Layout | Vertical, gap 40px, padding 144 / 320 / **224** / 320 |
-| Content | `Verse` (`168:5203`): fill width (1088), vertical, gap 24px, children centred |
-
-`Progress Block` (`168:5207`): fixed width **354.7px**, hug height (125), radius 12px, vertical stack with **gap −4px** (the two boxes overlap by 4px so their 4px borders merge into one line).
-
-| Part | Node | Details |
-|---|---|---|
-| `Text Div` | `168:5208` | 4px border `#2d47fd`, radius 12 12 0 0, padding 20 / 20 / 16 / 20. Label "ARE YOU READY?" in Bacalar Expanded **20px**, line-height 120%, `#162adf` |
-| `Progress Div` | `168:5210` | 4px border `#2d47fd`, radius 0 0 12 12, padding 16 / 20 / 20 / 20. Text "“YEAH! I’M READY!”" in Ubuntu Sans Mono SemiBold **14px**, letter-spacing `0.08em`, `#2d47fd` |
-
-**Flags**
-- Despite its name, the section contains **no verse text**, only the Progress Block.
-- It looks like a call-to-action, but no click behaviour or destination is defined.
-- The 354.7px width is a fractional value and is fixed (not derived from content).
-
----
-
-## 7. Footers
-
-### 7a. Footer (main) — `168:3309`
-
-[Open in Figma](https://www.figma.com/design/n9UhKIQ9lMyYH2O8P5BLja/HSC-Hype-Site?node-id=168-3309)
-
-Background `#000d83`. Vertical, gap **36px**, padding 124 / 160 / 56 / 160. Two children, both 1408px wide.
-
-**Top row** — `Frame 69` (`168:3310`): horizontal, `space-between`, top-aligned.
-
-| Part | Details |
-|---|---|
-| Logo (`168:3311`) | "HSC/27", Comba Bold Ultra Wide 28px. "HSC" `#ffffff`, "/27" `#2d47fd`. No blend mode. |
-| Reminder column (`168:3312`) | Fixed width **467px**, vertical, gap 20px |
-| Reminder text | "Send yourself a future reminder to sign up for the next High School Camp." Ubuntu Sans Medium 14px, line-height 150%, `#ffffff`. Fixed width 272px. |
-| Email form row (`168:3314`) | Horizontal, 467 × 57 |
-| Email field (`168:3315`) | 302 × 57, 4px border `#1f30c8`, radius 12px, padding 16 / 164 / 16 / 24. Placeholder "your@email.com", Ubuntu Sans Regular 14px, line-height 120%, `#606eea` |
-| Connector (`168:3317`) | Rectangle 8 × 33, `#1f30c8`, between field and button |
-| Submit button (`168:3318`) | 157 × 57, fill `#1f30c8`, radius 12px, padding 20 / 28. "Get a Reminder", Ubuntu Sans SemiBold 14px, line-height 120%, `#ffffff` |
-
-**Bottom block** — `Frame 73` (`168:3320`): vertical, no gap.
-
-| Part | Details |
-|---|---|
-| Large title (`168:3321`) | "HIGH SCHOOL CAMP", Bacalar Ultra Expanded **86.3px**, line-height 120%, `#1f30c8`. Fill width; 104px tall. |
-| Link row (`168:3322`) | Horizontal, `space-between`, 1408 × 33 |
-| Left links (`168:3323`) | Gap **32px**: ‘27 Schedule · Past Years · Music Lists · Fun Things |
-| Right group (`168:3332`) | Gap **124px**: [Home · About · Contact Us] (gap 32px) then "© HSC 2027" |
-| Link style | Ubuntu Sans Mono Medium 14px, `#bac2ff`, padding 8px each |
-| Copyright | Ubuntu Sans Medium 14px, letter-spacing `0.16em`, `#7384ff`, right-aligned |
-
-**Flags**
-- The footer links are plain frames, **not** `Nav Button` component instances. No hover state is designed for them.
-- The 86.3px title size is fractional. It may have been scaled to fit the 1408px width. Confirm the intended size.
-- Form behaviour (submission, validation, success/error messages) is not specified.
-- The visual order of links differs from the Nav (Past Years before Music Lists here).
-
-### 7b. Footer (bottom bar) — `168:3341`
-
-[Open in Figma](https://www.figma.com/design/n9UhKIQ9lMyYH2O8P5BLja/HSC-Hype-Site?node-id=168-3341)
-
-Background `#000a66`. Horizontal, `space-between`, centred vertically, padding 20 / 160 / 20 / 160, gap 36px.
-
-| Part | Details |
-|---|---|
-| Decorative strip (`168:3342`) | 613 × 22, horizontal, gap 12px, 21 vector/polygon shapes. See `assets.md`. |
-| Mini countdown (`168:3365`) | Same four units as §5, smaller: numbers Bacalar Ultra Expanded **20px**, labels Ubuntu Sans Mono Medium **12px** (`0.08em`), gap 24px, 367 × 41 |
-| Register button (`168:3381`) | `Button` instance, hug width (231) × 33. Text "REGISTER FOR HSC/27" at **14px**. Fill **`#1f30c8`** (overridden from the component's pink) |
-
-**Flag:** the fill and text size on this button are overrides of the `Button` component. The hover colour for this override is not designed.
-
----
-
-## 9. Interactive elements and behaviour
-
-**No prototype interactions, links, or hyperlinks exist anywhere in this frame.** Everything below is either a designed visual state (**Explicit**) or a guess from the element's appearance (**Inferred**).
-
-| Element | Designed state(s) | Trigger / behaviour | Status |
-|---|---|---|---|
-| `Button` (Nav, Info Div, Footer bar) | `Default`, `Hover` | Hover trigger is **Inferred** from the variant name. No transition (duration, easing) is defined. | Flag |
-| `Nav Button` (Nav only) | `Default`, `Hover` | As above | Flag |
-| Banner ticker | None | Movement not specified | Flag |
-| Countdown (Info Div, Footer bar) | None | Live updating and target date/time not specified | Flag |
-| Email field + "Get a Reminder" (Footer) | Default only | Submission, validation, and error/success states not specified | Flag |
-| Progress Block ("YEAH! I'M READY!") | Default only | Looks like a CTA. Action not specified | Flag |
-| Footer links | Default only | No hover state, no destinations | Flag |
-| Nav logo | Default only | Whether it links home is not specified | Flag |
-
----
-
-## 10. Typography inventory
-
-All text appears as typed, with **no text-case transform set** (uppercase text is uppercase in the content). No underline/strikethrough anywhere. Rem values assume a 16px root.
-
-| Role | Family / style | Size | Line-height | Letter-spacing | Where |
+| # | Section | Node (2024) | Height | Background | Padding (T R B L) |
 |---|---|---|---|---|---|
-| Hero heading | Bacalar Ultra Expanded | 96px (6rem) | 100% | 0 | Hero |
-| Footer title | Bacalar Ultra Expanded | 86.3px | 120% | 0 | Footer (main) |
-| Banner marquee text | Bacalar Ultra Expanded | 32px (2rem) | 100% | 0 | Banner strip 1 |
-| Countdown number (large) | Bacalar Ultra Expanded | 36px | auto | 0 | Info Div |
-| Countdown number (small) | Bacalar Ultra Expanded | 20px | auto | 0 | Footer bar |
-| Logo | Comba Bold Ultra Wide | 28px | auto | 0 | Nav, Footer |
-| Banner tag | Comba Bold Ultra Wide | 14px | 120% | 0 | Banner segments |
-| Verse label | Bacalar Expanded | 20px | 120% | 0 | Verse Div |
-| Event value | Ubuntu Sans SemiBold | 20px | auto | 0 | Info Div |
-| Footer body text | Ubuntu Sans Medium | 14px | 150% | 0 | Footer (main) |
-| Footer button / placeholder | Ubuntu Sans SemiBold / Regular | 14px | 120% | 0 | Footer (main) |
-| Copyright | Ubuntu Sans Medium | 14px | auto | 0.16em | Footer (main) |
-| Button label | Ubuntu Sans Mono SemiBold | 16px (14px in Footer bar) | auto | 0.04em | Buttons |
-| Nav link / footer link | Ubuntu Sans Mono Medium | 14px | auto | 0 | Nav, Footer |
-| Eyebrow label | Ubuntu Sans Mono Medium | 12px | auto | 0.16em | Info Div |
-| Countdown unit label | Ubuntu Sans Mono Medium | 16px (12px in Footer bar) | auto | 0.08em | Info Div, Footer bar |
-| Verse description | Ubuntu Sans Mono SemiBold | 14px | auto | 0.08em | Verse Div |
-| Banner text | Ubuntu Sans Mono Regular | 14px | auto | 0.12em | Banner segments |
+| 1 | Main Navigation · Type=Full | `415:10981` | 61 | per button | — |
+| 2 | Hero | `366:8575` | **570 fixed** | — | 0; clips |
+| 3 | Music List Div | `384:10858` | hug: **973 / 1015 / 1000** (2024/25/26) | — | 0; clips |
+| 4 | Memories Div | `418:11906` | 1125 (hug) | theme `section` | 184 224 184 224 (inner; clips) |
+| 5 | Footer Banner | `380:9520` | 47 | — | — |
+| 6 | Footer | `380:9468` | 556.19 | `#1E0051` | 124 124 56 124 |
 
-**Flag:** the file has 6 text styles and 11 paint styles. I did not check which nodes in this frame use them, so none are named here. Values above are the resolved values.
+There is **no Action Banner and no countdown** on Past Years pages.
 
----
+### 2 · Hero · `366:8575`
 
-## 11. Colour inventory
+Horizontal, two columns:
 
-| Hex | Where used |
+| Column | Node | Width | Spec |
+|---|---|---|---|
+| HSC Archive Nav | `372:8996` | **424 fixed**, full height | Vertical stack of 4 [HSC Archive Buttons](components.md#hsc-archive-buttons), each `FILL` → 142.5 tall. The current year is `State=Active`, 2027 is `State=Disabled`, and the rest are `Default` |
+| Camp Cover | `366:8647` | `FILL` (1304) | Vertical, **pad 72 224 72 84**, **gap 24**, **content bottom-aligned**. Background: theme `cover` solid **+ cover image at 40% opacity, blend multiply** (image crop) |
+
+Camp Cover content:
+
+| Element | Spec |
 |---|---|
-| `#f1eeec` | Frame background, Verse Div background, Nav Button hover tint (at 10%) |
-| `#ffffff` | Most text on dark backgrounds, countdown borders |
-| `#0f161b` | Hero overlay gradient (0% → 20% → 80% opacity) |
-| `#ff307c` | Nav logo "/27", Hero "2027", Current banner tag |
-| `#fe307c` | `Button` default fill |
-| `#c0225c` | `Button` hover fill |
-| `#ff4f27` | One invisible space character in the Hero heading |
-| `#3449e4` | Banner background (Dark) |
-| `#162adf` | Banner marquee text, Verse label |
-| `#5167ea` | Banner tag fill (Past, Dark) |
-| `#c8e2ff` | Banner text (Past, Dark) |
-| `#1b2dca` → `#000d83` | Info Div gradient |
-| `#2d47fd` | Verse Div borders and description, Footer logo "/27" |
-| `#000d83` | Footer (main) background |
-| `#000a66` | Footer (bar) background |
-| `#1f30c8` | Footer accents: title, field border, button fill, shapes |
-| `#bac2ff` | Footer links |
-| `#7384ff` | Copyright |
-| `#606eea` | Email placeholder |
-| `#89fff9` | Footer strip shapes (cyan) |
+| Eyebrow | "HSC ARCHIVE — {YEAR}" · Ubuntu Sans Mono Regular 16, white, **blend: difference** |
+| Title | {Theme name} · Bacalar Ultra Expanded **96 (2024) / 72 (2025, 2026)** at 100% line height, UPPER, white, **blend: difference** |
+| Verse group | Vertical, gap 8: quote (Ubuntu Sans SemiBold Italic 24/150%) + reference (Ubuntu Sans Mono Regular 16, UPPER); color = theme `text` |
 
-**Flag:** pink appears as both `#ff307c` and `#fe307c`. Confirm whether these are meant to be the same colour.
+### 3 · Music List Div · `384:10858`
 
----
+| Column | Node | Width | Spec |
+|---|---|---|---|
+| Life Sidebar | `384:10859` | `FILL` (972) | Vertical, centered, pad 0 124. Background: theme `sidebar` solid **+ cover image, blend luminosity, opacity 0.7 (2024) / 0.2 (2025, 2026)** |
+| Main Section | `384:10865` | **756 fixed** | Vertical, **pad 172 124 172 72**, **gap 24**, vertically centered. Background: theme `section` |
 
-## 12. Reusable components used in this frame
+**Album group** `384:10860` (504.4 × 522.94, centered in sidebar). Built from absolutely positioned layers:
 
-| Component set | Node | Variant property | Options | Used here |
+| Layer | Spec |
+|---|---|
+| Disc | Circle 378 × 378 `#161616`, at x 63, y 11 within the group |
+| Disc text path | "HSC/24 MUSIC LIST" ×2 on a circle (556 × 556), Bacalar Ultra Expanded 56, "HSC/24" `#999999`, "MUSIC LIST" `#C0D4E5`, **blend: difference** ⚠ Q-20 |
+| Album Cover | 392 × 392, radius 8, image cover, **shadow 0 12px 12px** theme `shadow` @ 25%. Offset so the disc peeks out above it (cover top at y ≈ 131 within the group) |
+
+Name "Disc Animation" → **[Inferred]** the disc/text rotates. ⚠ Q-5
+
+**Main Section content:**
+
+```
+Top (vertical, gap 36)
+├─ Header (vertical, gap 16)
+│  ├─ "{THEME} SOUNDTRACK"  Bacalar Ultra Expanded 36 (2026: 32) UPPER white, blend difference
+│  └─ "Many years of High School Camp…"  Ubuntu Sans Regular 16/150%, theme text
+└─ Playlist Bar Frame (vertical, gap 16)
+   ├─ Text (vertical, gap 0)
+   │  ├─ "PLAY :"  Ubuntu Sans Mono Regular 12, theme text
+   │  └─ "HSC/{YY} Playlist"  Ubuntu Sans SemiBold 24, theme text
+   └─ Play Bar (fill × 60)
+Spotify (vertical, gap 16)
+├─ Spotify iFrame placeholder  fill × 284 fixed, radius 8, #D5D5D5
+└─ Legal text  Ubuntu Sans 12/150% theme text; "Open in Spotify" SemiBold + underline
+```
+
+The gap between **Top** and **Spotify** is 24 (Main Section gap). ⚠ Q-22, Q-23
+
+### 4 · Memories Div · `418:11906`
+
+Same shell as the Homepage Testimony box ([see above](#7--testimony-div--3375308)). The only differences:
+
+| Element | Spec |
+|---|---|
+| Box bg | theme `box` |
+| Title | "LIL' MEMORIES", same type and blend as "Testimonies" |
+| Icon star | theme `star` |
+| Paragraph color | theme `text` |
+| Image Carousel `417:11804` | **CSS-grid-like: 2 rows × 7 columns, 236 × 236 tiles, row and column gap 32.** Total 1844 × 504, positioned x −282 relative to the 1280 box, so it **overflows both sides symmetrically** |
+| Tile | `#EEEEEE`, radius 8, clips; centered 36 × 36 image icon (stroke `#D8D8D8`, 3 px). Placeholder for photos ⚠ Q-24 |
+| Scroll Button Bar | Variant `Text=True, Type={YEAR}` |
+
+### Past Years per-year theme
+
+Every value below was compared layer by layer. Anything not listed here is identical across years.
+
+| Token (suggested) | Applies to | 2024 | 2025 | 2026 |
 |---|---|---|---|---|
-| `Button` | `124:7918` | `State` | `Default`, `Hover` | 3 instances, all `Default` |
-| `Nav Button` | `159:13878` | `State` | `Default`, `Hover` | 5 instances (Nav), all `Default` |
-| `Banner` | `136:12283` | `Mode` | `Dark`, `Light` | 1 instance, `Dark` |
-| `Banner Segment` | `124:7782` | `Date`, `Mode` | `Current`/`Past` × `Dark`/`Light` | 8 instances: 6 × `Past, Dark` and 2 × `Current, Dark` (see §4) |
+| `archive.active` | Active archive button bg / text | `#FFD437` / `#000000` | `#002459` / `#FFFFFF` | `#0058CA` / `#FFFFFF` |
+| `cover` | Camp Cover bg | `#FFD437` | `#002459` | `#0058CA` |
+| `coverImage` | Camp Cover + Life Sidebar image | `2024-cover.png` | *not exported* (hash `16c8fed4…`) | `2026-cover.png` |
+| `title` / size | Cover title | ALL THINGS NEW / 96 | MORE PRECIOUS THAN GOLD / 72 | EYEWITNESSES OF HIS MAJESTY / 72 |
+| `verse` | Quote | "Behold, I am making all things new." | "…the tested genuineness of your faith—more precious than gold that perishes though it is tested by fire…" | "For we did not follow cleverly devised myths when we made known to you the power and coming of our Lord Jesus Christ, but we were eyewitnesses of His majesty." |
+| `reference` | Verse reference | REVELATION 21:5 | 1 PETER 1:7 | 2 PETER 1:15 ⚠ Q-21 |
+| `text` | Verse, descriptions, "PLAY :", playlist title, Spotify legal, Memories paragraph | `#000000` | `#FFFFFF` | `#FFFFFF` |
+| `sidebar` | Life Sidebar bg | `#F2C925` | `#001D47` | `#004AA9` |
+| `sidebarImageOpacity` | Luminosity image layer | 0.7 | 0.2 | 0.2 |
+| `albumCover` | Album Cover image | `2024-album-cover.png` | *not exported* (hash `38dd122b…`) | `2026-album-cover.png` |
+| `shadow` | Album Cover shadow color (@25%) | `#453700` | `#002459` | `#002453` |
+| `section` | Main Section bg + Memories Div bg | `#FFD437` | `#002459` | `#0058CA` |
+| `box` | Memories box bg | `#F2C925` | `#001D47` | `#004AA9` |
+| `star` | Memories header star icon | `#0D36DA` | `#FFE2B8` | `#FFB556` |
+| Soundtrack title | Text / size | ALL THINGS NEW SOUNDTRACK / 36 | MORE PRECIOUS THAN GOLD SOUNDTRACK / 36 | EYEWITNESSES OF HIS MAJESTY SOUNDTRACK / **32** ⚠ Q-14 |
+| Playlist label | | HSC/24 Playlist | HSC/25 Playlist | HSC/26 Playlist |
+| Scroll Button Bar | variant `Type=` | 2024 (`#3F05A3`) | 2025 (`#C0B08C`) | 2026 (`#C07C1B`) |
+| Progress Indicator | variant `Type=` | 2024 | 2025 | 2026 |
+| Music section height | (hug result) | 973 | 1015 | 1000 |
 
-Variant differences (read from the component definitions):
+---
 
-| Component | Variant | Differences |
+## Footer (shared) · Homepage `341:6402` (identical on all pages)
+
+```
+Footer (fill × 556.19 fixed, bg #1E0051, pad 124 124 56 124, clips)
+└─ Body (1480, vertical, gap 64)
+   ├─ Top (horizontal, space-between, pad-right 36)
+   │  ├─ Reminder Section (464 fixed, vertical, gap 36)
+   │  │  ├─ Logo 79×23 #5D00FF
+   │  │  └─ Email Section (vertical, gap 20)
+   │  │     ├─ Blurb  272 fixed width, Ubuntu Sans Regular 14/150% white
+   │  │     └─ Email Bar (fill = 464)
+   │  └─ Footer Nav (horizontal, gap 64)
+   │     └─ 3 × column (vertical, gap 36)
+   │        ├─ Heading  Bacalar Ultra Expanded 14 white
+   │        └─ Links    (vertical, gap 8) Footer Nav Buttons
+   └─ Bottom (vertical, gap 8)
+      ├─ "HIGH SCHOOL CAMP" wordmark vector, fill width (1480 × 68.19), #2E0080
+      └─ Secondary Nav (horizontal, space-between, align center)
+         ├─ Links (horizontal, gap 24): Home · For Serving Ones · Contact Us
+         └─ Legal (horizontal, gap 36): "Site V1.0" · "© HSC 2027"  Ubuntu Sans Mono Medium 14 #5D00FF
+```
+
+| Footer Nav column | Links |
+|---|---|
+| PAST YEARS | All Things New · More Precious Than Gold · Eyewitnesses of His Majesty |
+| FUN THINGS | Bible Trivia · Digital Stickers |
+| ABOUT HSC | What is HSC? · FAQ |
+
+Link destinations ⚠ Q-6 · Legal copy ⚠ Q-28
+
+---
+
+## Overflow / bleed summary
+
+| Element | How it bleeds | Node |
 |---|---|---|
-| `Button` | Default | Fill `#fe307c`, radius 56px, padding 8 / 36, text Ubuntu Sans Mono SemiBold 16px white, letter-spacing `0.04em` |
-| `Button` | Hover | Fill `#c0225c`, everything else the same |
-| `Nav Button` | Default | No fill, padding 8px, text Ubuntu Sans Mono Medium 14px `#ffffff` |
-| `Nav Button` | Hover | Adds fill `#f1eeec` at **10%** opacity |
-| `Banner` | Dark | Fill `#3449e4`, strip text `#162adf` |
-| `Banner` | Light | Fill `#e3ddd8`, strip text `#d6cdc5` |
-| `Banner Segment` | Past, Dark | Tag text `#ffffff`, label `#c8e2ff` |
-| `Banner Segment` | Current, Dark | Tag `#ff307c` fill, label `#ffffff` |
-| `Banner Segment` | Past, Light | Tag text `#f1eeec`, label `#3449e4` |
-| `Banner Segment` | Current, Light | Tag text `#ffffff`, label `#fe307c` |
-
-Instance overrides in this frame: `Button` width is fixed to 154px (Nav) and 266px (Info Div) instead of the component's 131px; the Footer-bar `Button` overrides fill and text size (§7b). The `Light` variants of `Banner` and `Banner Segment` are part of the component sets but **are not used in this frame**. Where they are meant to appear is not specified.
-
-## 13. Open questions for the designer
-
-1. Frame name says 1117px tall but the frame is 2460px. Which is correct?
-2. Should the Nav stay fixed/sticky on scroll?
-3. Should the Banner ticker animate? If so, direction, speed and pause behaviour?
-4. What are the countdown's target date, time and time zone? Should it tick live?
-5. Where do the nav/footer links, Register buttons, "YEAH! I'M READY!" block and logo lead?
-6. How should the email field behave (validation, success and error states)?
-7. Is the pink `#ff307c` vs `#fe307c` difference intentional?
-8. Are the double spaces in the Hero heading intentional?
-9. Should footer links get the same hover treatment as the Nav links?
-10. Is the 86.3px footer title size intentional?
+| Homepage hero badge | 96.7 px above the hero, over the Action Banner | `366:8455` |
+| Homepage details badge | 47 px past the page's left edge | `369:8804` |
+| Testimony carousel | 560 px past each side of the 1280 box | `337:5374` |
+| Memories grid | 282 px past each side of the 1280 box | `417:11804` |
+| Action Banner ticker | Text strip is wider than the viewport and starts at x −692 | `420:12278` |
+| Footer Banner strips | 2607 / 2296 px wide inside a 1728 frame | `136:12282` |

@@ -23,14 +23,77 @@
   --color-hsc-placeholder: #606eea;
   --color-hsc-cyan: #89fff9;
 
-  /* Banner ticker */
+  /* New HSC palette (docs/README.md §4.2) */
+  --color-canvas: #eeeeee;
+  --color-electric: #0055ff;
+  --color-perk: #0038a8;
+  --color-logo-navy: #002a7d;
+  --color-plum: #1e0051;
+  --color-plum-light: #2e0080;
+  --color-indigo: #3f00ae;
+  --color-violet: #5d00ff;
+  --color-violet-dark: #5200e2;
+  --color-violet-ring: #8b49ff;
+  --color-cyan: #27d7ff;
+  --color-cyan-bright: #00d0ff;
+  --color-cyan-hover: #00c0eb;
+  --color-cyan-light: #77fffa;
+  --color-sky: #469bff;
+  --color-yellow: #ffd437;
+  --color-gold: #f3c300;
+  --color-pink: #ff4de7;
+  --color-pink-strip: #ff3ae5;
+  --color-pink-strip-text: #ef00cf;
+  --color-orange: #ff3c00;
+  --color-oxblood: #7a0800;
+  --color-forest: #244209;
+  --color-lime: #54d316;
+  --color-mint: #e1ffae;
+  --color-success: #00ff5e;
+  --color-near-black: #131313;
+
+  /* Fonts */
+  --font-inter: var(--font-inter-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* Marquees (Action Banner, Footer Banner) */
   --animate-marquee: marquee 45s linear infinite;
+  --animate-marquee-fast: marquee 30s linear infinite;
   --animate-marquee-reverse: marquee-reverse 60s linear infinite;
 
-  /* Past Music record player */
-  --animate-spin-slow: record-spin 2.4s linear infinite;
-  --animate-vinyl-in: vinyl-in 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Badges and the Past Years vinyl disc */
+  --animate-spin-slow: turn 24s linear infinite;
+  --animate-spin-disc: turn 6s linear infinite;
+
+  /* Fun Things music player badge */
   --animate-fade-in: fade-in 600ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Homepage hero arrow */
+  --animate-bob: bob 2s ease-in-out infinite;
+
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(6px);
+    }
+  }
 
   /* Fun Things floating accent art. Set --float-rot inline for each image's base tilt. */
   --animate-float: float 16s ease-in-out infinite;
@@ -94,29 +157,8 @@
     }
   }
 
-  @keyframes record-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
 
-  @keyframes vinyl-in {
-    from {
-      transform: translateX(-38%) rotate(-140deg);
-    }
-    to {
-      transform: translateX(0) rotate(0);
-    }
-  }
 
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
 
   @keyframes marquee {
     from {
@@ -138,19 +180,26 @@
 }
 
 /*
- * Display fonts. These are STAND-INS until the licensed files arrive:
- *   Bacalar Ultra Expanded / Expanded -> Unbounded
- *   Comba Bold Ultra Wide             -> Syncopate Bold
- * To swap, load the real files with next/font/local in layout.tsx and
- * point these utilities at the new CSS variables.
+ * Display fonts: Bacalar, served by the Adobe Fonts kit linked in layout.tsx.
+ * Each width is its own family in the kit, with one weight each.
+ *   font-display          Bacalar Ultra Expanded (headings, banners, buttons, countdown)
+ *   font-display-extra    Bacalar Extra Expanded (When / Where boxes)
+ *   font-display-expanded Bacalar Expanded       (archive button titles)
+ * Comba isn't in the kit, so font-logo (the "/24" footer banner tags) is still a
+ * stand-in: Syncopate Bold.
  */
 @utility font-display {
-  font-family: var(--font-unbounded), sans-serif;
+  font-family: "bacalar-ultra-expanded", sans-serif;
+  font-weight: 800;
+}
+
+@utility font-display-extra {
+  font-family: "bacalar-extra-expanded", sans-serif;
   font-weight: 700;
 }
 
 @utility font-display-expanded {
-  font-family: var(--font-unbounded), sans-serif;
+  font-family: "bacalar-expanded", sans-serif;
   font-weight: 600;
 }
 
@@ -159,44 +208,35 @@
   font-weight: 700;
 }
 
-/* Side padding: 160px at the 1728px design width, scaling down to 24px. */
+/* Side padding: 160px at the 1728px design width, scaling down to 24px. (Fun Things, admin, email) */
 @utility px-page {
   padding-inline: clamp(1.5rem, 9.26vw, 10rem);
 }
 
-/* Hero image overlay (layout.md §3) */
-@utility bg-hero-fade {
-  background-image: linear-gradient(
-    to bottom,
-    rgb(15 22 27 / 0) 50%,
-    rgb(15 22 27 / 0.2) 75%,
-    rgb(15 22 27 / 0.8) 100%
-  );
+/* Standard content column: 224px side padding at 1728px (1280px content). */
+@utility px-content {
+  padding-inline: clamp(1.5rem, 12.96vw, 14rem);
 }
 
-/* Info section background (layout.md §5) */
+/* Footer column: 124px side padding at 1728px (1480px content). */
+@utility px-footer {
+  padding-inline: clamp(1.5rem, 7.18vw, 7.75rem);
+}
+
+/* Background for Fun Things and the email pages, in the new palette. */
 @utility bg-info-gradient {
-  background-image: linear-gradient(251deg, #1b2dca 0%, #000d83 100%);
+  background-image: linear-gradient(251deg, #0055ff 0%, #1e0051 100%);
 }
 
-/* Vinyl record grooves (Past Music page) */
-@utility bg-vinyl {
-  background: repeating-radial-gradient(circle at center, #0c0c0c 0 1.5px, #1b1b1b 1.5px 3px);
-}
-
-/* Static light reflection that sits on top of the spinning record */
-@utility bg-vinyl-sheen {
-  background: conic-gradient(
-    from 20deg,
-    transparent 0deg 30deg,
-    rgb(255 255 255 / 0.14) 50deg,
-    transparent 75deg 200deg,
-    rgb(255 255 255 / 0.09) 225deg,
-    transparent 250deg
-  );
+/* Hides horizontal scrollbars on carousels (they still scroll by touch, trackpad and the arrow buttons). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 body {
-  background: var(--color-hsc-cream);
-  color: var(--color-hsc-ink);
+  background: var(--color-canvas);
+  color: #000;
 }

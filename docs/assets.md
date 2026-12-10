@@ -1,106 +1,85 @@
-# Assets Specification — HSC Desktop (1728 × 1117)
+# Assets
 
-**Source frame:** `HSC Desktop (1728 x 1117)` · node `112:6937` · page `HSC`
-**Figma file:** https://www.figma.com/design/n9UhKIQ9lMyYH2O8P5BLja/HSC-Hype-Site?node-id=112-6937
-**Scope:** this frame only.
+Export status: **photos** (except the 2025 photos) are in `assets/images/`. **Vectors were not exported** because the Figma MCP plan's call limit was reached during this pass. Their node IDs are listed below so a designer or developer can export them from Figma (select the layer → Export → SVG).
 
-Tags: **Explicit** (read from Figma), **Inferred** (reasonable reading, confirm first), **Flag** (missing or ambiguous).
+## Fonts
 
-**Export settings:** no node in this frame has export settings defined. No file formats, scales or filenames are specified for any asset below. Developers will need to export from Figma, and the format choices are theirs unless the designer says otherwise.
-
-Screenshots could not be saved into these files. Each asset links to its node so it can be viewed or exported in Figma.
-
----
-
-## 1. Vector graphics and icons
-
-### 1a. Footer decorative strip — `Frame 57` (`168:3342`)
-
-[Open in Figma](https://www.figma.com/design/n9UhKIQ9lMyYH2O8P5BLja/HSC-Hype-Site?node-id=168-3342)
-
-A horizontal row, 613 × 22px, gap 12px, containing 21 shapes (9 polygons and 12 vectors). It is the left item of the bottom Footer bar. Shapes are at fixed positions inside the row. None are components.
-
-| Shape type | Count | Size (px) | Fill | Notes |
-|---|---|---|---|---|
-| Triangle polygons | 9 | 20 × 20 | `#1f30c8` | Each rotated **−90°** |
-| Glyph-like vectors (named "✺", "✹", "✲") | 6 | 18 × 17, 22 × 22, 18 × 19 | `#1f30c8` | Layer names only; these are vector shapes, not text |
-| Cyan vectors ("Vector", "Union") | 6 | 12 × 19, 14–15 × 19 | `#89fff9` | Some rotated 180° |
-
-Node ids:
-- **Polygons:** `168:3343`, `168:3347`, `168:3351`, `168:3352`, `168:3353`, `168:3357`, `168:3361`, `168:3362`, `168:3363`
-- **Blue vectors:** `168:3345`, `168:3348`, `168:3349`, `168:3355`, `168:3358`, `168:3359`
-- **Cyan vectors:** `168:3344`, `168:3346`, `168:3350`, `168:3354`, `168:3356`, `168:3360`
-
-**Flags**
-- The row looks like a repeating decorative pattern. That is **Inferred**: the file does not say what it represents.
-- The cleanest approach is probably to export the whole `Frame 57` as one SVG, but the design does not specify this. Developer decision, with designer confirmation.
-- Whether the strip is decorative (hidden from screen readers) or meaningful is not specified.
-
-### 1b. Footer form connector — `Rectangle 138` (`168:3317`)
-
-An 8 × 33px rectangle, fill `#1f30c8`, between the email field and the "Get a Reminder" button. It is a vector node. It is a simple shape; it may be reproducible with CSS (developer decision).
-
-### 1c. Typed symbols (not image assets)
-
-These are text characters in the Banner, not vector files:
-
-| Character | Where | Font set in design |
-|---|---|---|
-| `•` (U+2022) | Banner segments | Ubuntu Sans Mono Regular |
-| `➤` (U+27A4) | Banner segments (`Date=Past`) | Ubuntu Sans Mono Regular |
-| `//` | Banner segments (`Date=Current`) | Ubuntu Sans Mono Regular |
-| `‘` (U+2018) | "‘27 Schedule" (Nav, Footer) | Ubuntu Sans Mono Medium |
-| `“ ”` and `’` | "“YEAH! I’M READY!”" (Verse Div) | Ubuntu Sans Mono SemiBold |
-| `©` | "© HSC 2027" (Footer) | Ubuntu Sans Medium |
-
-**Flag:** `➤` may not be included in Ubuntu Sans Mono. If it is not, the browser will substitute another font and it may look different from the design.
-
-### 1d. Icons
-
-**No icon assets** (such as arrows, social icons or menu icons) exist in the frame.
-
----
-
-## 2. Fonts
-
-Nine font styles from five families are used. All are in use in this frame as shown.
-
-| Family | Style(s) used | Used for |
-|---|---|---|
-| **Bacalar** | Ultra Expanded; Expanded | Hero heading, banner marquee text, countdown numbers, footer title; Verse label (Expanded) |
-| **Comba** | Bold Ultra Wide | Logo (Nav, Footer), banner tags |
-| **Ubuntu Sans Mono** | Regular; Medium; SemiBold | Nav links, labels, buttons, banner text, verse description, footer links |
-| **Ubuntu Sans** | Regular; Medium; SemiBold | Event value text, footer body text, email placeholder, footer button, copyright |
-
-| Family | Style | Weight (from style name) | Sizes used (px) |
+| Family | Styles used | Where | Source / notes |
 |---|---|---|---|
-| Bacalar | Ultra Expanded | not a numeric weight | 96, 86.3, 36, 32, 20 |
-| Bacalar | Expanded | not a numeric weight | 20 |
-| Comba | Bold Ultra Wide | Bold | 28, 14 |
-| Ubuntu Sans Mono | Regular | Regular | 14 |
-| Ubuntu Sans Mono | Medium | Medium | 16, 14, 12 |
-| Ubuntu Sans Mono | SemiBold | SemiBold | 16, 14 |
-| Ubuntu Sans | Regular | Regular | 14 |
-| Ubuntu Sans | Medium | Medium | 14 |
-| Ubuntu Sans | SemiBold | SemiBold | 20, 14 |
+| **Bacalar** Ultra Expanded | Regular | Display, headings, banners, nav CTA, countdown numbers | Not a Google Font. ⚠ Confirm licence and supply web font files (woff2) |
+| **Bacalar** Extra Expanded | Regular | When/Where box labels | Same family; separate width |
+| **Bacalar** Expanded | Regular | Archive button titles "HSC/24" | Same family; separate width |
+| **Ubuntu Sans** | Regular, Medium, Medium Italic, SemiBold, SemiBold Italic | Body copy | Google Fonts. Usable via `next/font/google` |
+| **Ubuntu Sans Mono** | Regular, Medium, SemiBold | Labels, nav tiles, buttons, legal | Google Fonts |
+| **Inter** | Medium, Semi Bold | Arrow glyphs (→ ← ↓), Perks lead text, Spotify placeholder | Google Fonts. ⚠ Q-12 |
+| **Comba** Bold Ultra Wide | Bold | "/24" tag in Footer Banner Segment only | Not a Google Font. ⚠ Confirm licence/files, or replace the tag text with an SVG |
 
-Full text styling (line-height, letter-spacing, colour) is in `layout.md` §10.
+Bacalar is used at three widths (Ultra Expanded, Extra Expanded, Expanded). Each width needs its own font file or a variable font with a width axis. Check which the licence provides.
 
-**Flags**
-- **Font files and licences:** the file does not say where the fonts come from. The Ubuntu Sans families are widely available as open-source fonts, but I could not confirm the source used for this design. **Bacalar** and **Comba** are not fonts I can confirm a source or licence for. The developers need the font files (or a licensed web-font source) and the designer needs to confirm usage rights.
-- "Ultra Expanded", "Expanded" and "Ultra Wide" are **width** variants. Developers need font files that include these width variants (or width axis settings if variable). Confirm which files the designer is using.
-- Fractional size **86.3px** (Footer title) is probably a scaled value. See `layout.md`.
-- No fallback fonts are specified.
+## Photos (raster)
 
----
+Paths are relative to `design-specs/`. Figma image hashes are shortened.
 
-## 3. Colours and gradients (reference)
+| Use | Node | Display size | Fit | File | Native size |
+|---|---|---|---|---|---|
+| Homepage hero background | `334:4755` | 1728 × 798 | cover | `assets/images/home-hero.png` | 3428 × 1920 |
+| Homepage details picture | `336:5249` | 864 × 520 | cover | `assets/images/home-details-picture.jpg` | 900 × 600 ⚠ low-res for 2× screens |
+| Testimony headshot (placeholder, same on all cards) | `Testimony Frame › Headshot` | 72 × 72 circle | crop | `assets/images/testimony-headshot-placeholder.jpg` | 5712 × 4284 (oversized; resize) ⚠ Q-17 |
+| 2024 cover (Camp Cover + Life Sidebar) | `366:8647`, `384:10859` | 1304 × 570 / 972 × 973 | crop | `assets/images/2024-cover.png` | 1560 × 1562 |
+| 2024 album cover | Album Cover in `384:10860` | 392 × 392 | cover | `assets/images/2024-album-cover.png` | 1560 × 1562 |
+| 2025 cover | `380:9913`, `380:9920` | as 2024 | crop | **not exported**: hash `16c8fed4…` | — |
+| 2025 album cover | in `380:9920` | 392 × 392 | cover | **not exported**: hash `38dd122b…` | — |
+| 2026 cover | `384:10336`, `384:10343` | as 2024 | crop | `assets/images/2026-cover.png` | 1438 × 1440 |
+| 2026 album cover | in `384:10343` | 392 × 392 | cover | `assets/images/2026-album-cover.png` | 1438 × 1440 |
 
-Not files, but required to reproduce the design. The full inventory with usage is in `layout.md` §11. Gradients:
+**Cover images are composited, not shown raw:**
+- Camp Cover: theme color + image at **40% opacity, multiply**.
+- Life Sidebar: theme color + image with **luminosity** blend at **70% (2024) / 20% (2025, 2026)** opacity.
+- Figma uses "crop" fit for these, so the exact crop rectangle was not captured. Match the screenshots, or export the composited frames as images if blend fidelity matters.
 
-| Gradient | Node | Definition |
-|---|---|---|
-| Hero overlay | `112:6939` | Linear, top → bottom, `#0f161b`: 0% alpha at 50%, 20% at 75%, 80% at 100% |
-| Info Div background | `112:6991` | Linear, `#1b2dca` (0%) → `#000d83` (100%), about 251deg (**Inferred** from Figma's transform; verify visually) |
+**Placeholders still needing real images:** 3 perk cards (⚠ Q-13), 14 memory tiles per year (⚠ Q-24), real testimony headshots (⚠ Q-17).
 
----
+## Vectors / icons (to export as SVG)
+
+| Asset | Size | Color | Node | Used in |
+|---|---|---|---|---|
+| HSC logo | 70 × 22 | `#FFFFFF` | `403:10937` (in Main Navigation Full) | Nav logo button |
+| HSC logo | 79 × 23 | `#5D00FF` | `343:7255` | Footer |
+| HSC logo | 38 × 11 | `#FFFFFF` | `343:6794` | Footer Banner Segment tag |
+| HSC logo | 127 × 37 | `#FFFFFF` | `366:8340` | Hero badge |
+| "HIGH SCHOOL CAMP" wordmark | 1480 × 68.19 | `#2E0080` | `362:8185` | Footer bottom |
+| "WHEN" background word | 854 × 180.87 | `#EE3800` / hover `#FF00DD` | `364:8187` | When Box |
+| "WHERE" background word | 854 × 147.3 | `#5400E9` / hover `#469BFF` | `364:8191` | Where Box |
+| Quote mark "“" | 64 × 38 | `#FFD942` | `340:6081` (in Testimony Frame) | Testimony card |
+| Star + figure icon | 48 × 48 | star per context, figure `#FFFFFF` (difference blend) | `418:12213` | FeatureBox headers |
+| Image placeholder icon | 36 × 36 | stroke `#E0E0E0` / `#D8D8D8`, 3 px | `344:7277` | Perk cards, memory tiles (temporary) |
+| Play triangle | 30 × 30.6 | per state | `380:9702` | Play button |
+
+Pause bars (two 8 × 20 rectangles) and arrow glyphs (text characters) need no assets.
+
+### Composite decorative graphics
+
+These combine gradients, texture effects, blend modes and **text on a circular path**. **Recommendation:** export each one as a single SVG or PNG (2×) rather than rebuild it in CSS. ⚠ Q-9
+
+| Graphic | Node | Size | Contents |
+|---|---|---|---|
+| Hero badge | `366:8455` | 282 × 282, rotated −15° | Gradient circle (see README §4.2), texture effect, "✺" star `#3F00AE` (difference), white logo, two circular texts in `#1E0051`: "THE BEST CAMP IN THE ENTIRE WORLD PROBABLY ———…" and "HSC HSC HSC…" |
+| Details badge | `369:8804` | 205 × 205, rotated +15° | Same gradient and texture, "✹" `#3F00AE` (difference), circular text "WOW! ASHLAND WOODS! WOW!" `#1E0051`, three white figure glyphs |
+| Vinyl disc + circular text | `384:10861` (2024; equivalents inside `380:9920` (2025) and `384:10343` (2026)) | 504 × 513 | `#161616` disc + "HSC/24 MUSIC LIST" circular text (difference). ⚠ Q-20 (wrong year on 2025/2026) |
+
+If these elements animate (⚠ Q-5), export the disc and the circular text as separate layers so the developer can rotate them independently.
+
+## Screenshots (reference only, not for production)
+
+| File | Frame |
+|---|---|
+| `screenshots/page-homepage.png` | `332:2185` |
+| `screenshots/page-past-years-2024.png` | `341:6245` |
+| `screenshots/page-past-years-2025.png` | `380:9897` |
+| `screenshots/page-past-years-2026.png` | `384:10320` |
+
+Component-sheet screenshots were not captured (plan call limit). The component sets are inside the "Claude" frame at the node IDs given in [components.md](components.md).
+
+## Not defined in the design (needed for launch)
+
+Favicon / app icons · Open Graph / social share image · alt text for photos · 404 page. ⚠ Ask designer if these are in scope.

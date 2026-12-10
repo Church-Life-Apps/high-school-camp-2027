@@ -52,6 +52,8 @@ function loadSpotifyApi() {
 
 const IDLE: PlaybackState = { isPaused: true, isBuffering: false, position: 0, duration: 0 };
 
+// The design reserves 284px, but Spotify renders a compact 152px player below
+// 352px, so this is the smallest height that shows the track list.
 export const EMBED_HEIGHT = 352;
 
 /**
