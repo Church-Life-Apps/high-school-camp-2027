@@ -1,15 +1,22 @@
-import Hero from "./components/Hero";
-import Banner from "./components/Banner";
-import EventInfo from "./components/EventInfo";
-import Verse from "./components/Verse";
+import ActionBanner from "./components/ActionBanner";
+import CountdownBand from "./components/CountdownBand";
+import MainNav from "./components/MainNav";
+import Details from "./home/Details";
+import Hero from "./home/Hero";
+import Perks from "./home/Perks";
+import Testimonies from "./home/Testimonies";
 
+// Homepage (layout.md → Homepage)
 export default function Home() {
   return (
     <>
+      <ActionBanner />
       <Hero />
-      <Banner />
-      <EventInfo />
-      <Verse />
+      <CountdownBand />
+      <MainNav type="minimal" />
+      <Perks />
+      <Details />
+      <Testimonies />
     </>
   );
 }
