@@ -41,3 +41,24 @@ CREATE TABLE IF NOT EXISTS scores (
 
 CREATE INDEX IF NOT EXISTS scores_score_idx ON scores (score DESC, created_at);
 CREATE INDEX IF NOT EXISTS scores_ip_idx ON scores (ip_hash, created_at);
+
+-- Uploaded photos. The files live in Cloudflare R2; this table only keeps
+-- what the site needs to list them by folder.
+CREATE TABLE IF NOT EXISTS photos (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  -- Free-form folder path, e.g. 2027/groups/eagles
+  folder        text NOT NULL,
+  -- Object key in the R2 bucket: photos/<folder>/<uuid>.<ext>
+  storage_key   text NOT NULL UNIQUE,
+  original_name text NOT NULL,
+  content_type  text NOT NULL,
+  size_bytes    integer NOT NULL,
+  -- pending until the browser finishes uploading the file to R2
+  status        text NOT NULL DEFAULT 'pending'
+                CHECK (status IN ('pending', 'ready')),
+  uploaded_by   text NOT NULL CHECK (uploaded_by IN ('admin', 'leader')),
+  uploader_name text,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS photos_folder_idx ON photos (folder, status, created_at DESC);

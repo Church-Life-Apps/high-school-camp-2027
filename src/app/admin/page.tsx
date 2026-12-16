@@ -94,6 +94,12 @@ async function AdminContent() {
         ))}
         <div className="ml-auto flex gap-3">
           <a
+            href="/admin/photos"
+            className="rounded-full border-2 border-hsc-navy px-5 py-2 font-mono text-sm font-semibold text-hsc-navy hover:bg-hsc-navy hover:text-white"
+          >
+            Photos
+          </a>
+          <a
             href="/admin/export"
             className="rounded-full border-2 border-hsc-navy px-5 py-2 font-mono text-sm font-semibold text-hsc-navy hover:bg-hsc-navy hover:text-white"
           >

@@ -17,6 +17,27 @@ export function requireEnv(name: RequiredEnv): string {
   return value;
 }
 
+/** Photo uploads are optional: the rest of the site works without these. */
+export const PHOTO_ENV = [
+  "R2_ACCOUNT_ID",
+  "R2_ACCESS_KEY_ID",
+  "R2_SECRET_ACCESS_KEY",
+  "R2_BUCKET",
+  "LEADER_PASSWORD",
+] as const;
+
+type PhotoEnv = (typeof PHOTO_ENV)[number];
+
+export function requirePhotoEnv(name: PhotoEnv): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Missing environment variable ${name}. See .env.example.`);
+  return value;
+}
+
+export function missingPhotoEnv(): PhotoEnv[] {
+  return PHOTO_ENV.filter((name) => !process.env[name]);
+}
+
 export function missingEnv(): RequiredEnv[] {
   return REQUIRED_ENV.filter((name) => !process.env[name]);
 }
