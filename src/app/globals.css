@@ -56,9 +56,9 @@
   --font-inter: var(--font-inter-sans), ui-sans-serif, system-ui, sans-serif;
 
   /* Marquees (Action Banner, Footer Banner) */
-  --animate-marquee: marquee 45s linear infinite;
-  --animate-marquee-fast: marquee 30s linear infinite;
-  --animate-marquee-reverse: marquee-reverse 60s linear infinite;
+  --animate-marquee: marquee 60s linear infinite;
+  --animate-marquee-fast: marquee 40s linear infinite;
+  --animate-marquee-reverse: marquee-reverse 80s linear infinite;
 
   /* Badges and the Past Years vinyl disc */
   --animate-spin-slow: turn 24s linear infinite;

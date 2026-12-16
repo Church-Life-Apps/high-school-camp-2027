@@ -19,12 +19,3 @@ export const TRACKS: Track[] = [
     title: "One Day", src: "/fun-things/music/oneday.mp3"
   }
 ];
-
-// The music speeds up as the levels rise (and the pieces fall faster). Each new
-// song starts back at normal speed, then speeds up with the levels gained since.
-export const RATE_PER_LEVEL = 0.04;
-export const MAX_RATE = 1.5;
-
-export function rateForLevelsGained(gained: number) {
-  return Math.min(MAX_RATE, 1 + Math.max(0, gained) * RATE_PER_LEVEL);
-}
