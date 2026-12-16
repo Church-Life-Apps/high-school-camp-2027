@@ -370,14 +370,3 @@ describe("checkName", () => {
     expect(checkName("s.h.i.t")).toHaveProperty("error");
   });
 });
-
-describe("music speed", () => {
-  it("speeds up with the level and caps at 1.5×", async () => {
-    const { rateForLevelsGained } = await import("../music");
-    expect(rateForLevelsGained(0)).toBe(1);
-    expect(rateForLevelsGained(9)).toBeCloseTo(1.36);
-    expect(rateForLevelsGained(12)).toBeCloseTo(1.48);
-    expect(rateForLevelsGained(30)).toBe(1.5);
-    expect(rateForLevelsGained(-3)).toBe(1);
-  });
-});

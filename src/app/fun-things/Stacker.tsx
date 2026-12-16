@@ -297,7 +297,6 @@ export default function Stacker() {
     prevStatusRef.current = hud.status;
     if (hud.status === "paused") music.pauseForGame();
     else if (prev === "paused") music.resumeForGame();
-    if (hud.status === "over") music.setLevel(1);
   }, [hud.status, music]);
 
   // A hidden tab pauses the game (see the game loop), but the status above only
@@ -317,15 +316,12 @@ export default function Stacker() {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [music]);
 
-  // Faster pieces, faster music, and a chime on each level-up
+  // A chime on each level-up
   useEffect(() => {
     const prevLevel = prevLevelRef.current;
     prevLevelRef.current = hud.level;
-    if (hud.status === "playing" || hud.status === "clearing") {
-      music.setLevel(hud.level);
-      if (hud.level > prevLevel) playLevelUp();
-    }
-  }, [hud.level, hud.status, music]);
+    if ((hud.status === "playing" || hud.status === "clearing") && hud.level > prevLevel) playLevelUp();
+  }, [hud.level, hud.status]);
 
   // --- Board size ---------------------------------------------------------------
   // Pick a whole-pixel square size so the entire game column (stats bar, board and

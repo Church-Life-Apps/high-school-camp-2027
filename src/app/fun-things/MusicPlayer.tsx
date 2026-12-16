@@ -60,7 +60,7 @@ const buttonClass =
 
 export default function MusicPlayer() {
   const music = useMusicControls();
-  const { playing, trackIndex, rate } = useMusicState();
+  const { playing, trackIndex } = useMusicState();
   const settings = useMusicSettings();
   const volumeSupported = useVolumeSupported();
   const [progress, setProgress] = useState(0);
@@ -85,7 +85,6 @@ export default function MusicPlayer() {
   const many = TRACKS.length > 1;
   const volumePercent = Math.round(settings.volume * 100);
   const silent = settings.muted || settings.volume === 0;
-  const rateLabel = `${rate.toFixed(2).replace(/0$/, "")}×`;
 
   return (
     <section
@@ -102,15 +101,6 @@ export default function MusicPlayer() {
         <span className="font-mono text-xs font-semibold tracking-[0.16em]">
           {playing ? "NOW PLAYING" : "MUSIC"}
         </span>
-        {rate > 1 && (
-          <span
-            key={rate}
-            title="The music speeds up as the levels go up, and starts over at normal speed with each new song"
-            className="ml-auto rounded-full bg-hsc-pink px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums motion-safe:animate-fade-in"
-          >
-            {rateLabel}
-          </span>
-        )}
       </div>
 
       <p className="mt-2 truncate font-sans text-sm font-semibold" title={track?.title}>
