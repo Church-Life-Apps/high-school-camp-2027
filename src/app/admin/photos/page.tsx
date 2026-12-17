@@ -10,6 +10,7 @@ import PhotoGrid from "../../components/PhotoGrid";
 import PhotoUploader from "../../components/PhotoUploader";
 import LoginForm from "../LoginForm";
 import MissingSetup from "../../components/PhotoSetupNotice";
+import { AdminNav } from "../AdminFrame";
 
 export const metadata: Metadata = {
   title: "Photos · Admin · HSC/27",
@@ -20,11 +21,9 @@ export default function AdminPhotosPage({ searchParams }: PageProps<"/admin/phot
   return (
     <section className="min-h-screen bg-hsc-cream px-page pt-16 pb-24 text-hsc-ink">
       <div className="mx-auto flex max-w-[1408px] flex-col gap-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-5">
           <h1 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-none">PHOTOS</h1>
-          <a href="/admin" className="font-mono text-sm font-semibold hover:underline">
-            ← Back to admin
-          </a>
+          <AdminNav current="/admin/photos" />
         </div>
         <Suspense fallback={<p className="font-sans">Loading…</p>}>
           <PhotosContent searchParams={searchParams} />

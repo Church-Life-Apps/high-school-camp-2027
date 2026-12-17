@@ -62,3 +62,77 @@ CREATE TABLE IF NOT EXISTS photos (
 );
 
 CREATE INDEX IF NOT EXISTS photos_folder_idx ON photos (folder, status, created_at DESC);
+
+-- Small groups (the teams on the camp leaderboard) and their members.
+-- Loaded from a JSON file on /admin/teams; ids are slugs like "eagles".
+CREATE TABLE IF NOT EXISTS small_groups (
+  id       text PRIMARY KEY,
+  name     text NOT NULL,
+  leader   text,
+  position integer NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS group_members (
+  id       uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  group_id text NOT NULL REFERENCES small_groups (id) ON DELETE CASCADE,
+  name     text NOT NULL,
+  position integer NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS group_members_group_idx ON group_members (group_id);
+
+-- One row per verse a member has recited; each verse counts once per member.
+CREATE TABLE IF NOT EXISTS verse_memorizations (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  member_id  uuid NOT NULL REFERENCES group_members (id) ON DELETE CASCADE,
+  reference  text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS verse_memorizations_unique_idx ON verse_memorizations (member_id, lower(reference));
+
+-- Small group challenges, loaded from a JSON file on /admin/challenges.
+-- A group completes one by uploading a photo for it (photos.challenge_id).
+CREATE TABLE IF NOT EXISTS challenges (
+  id          text PRIMARY KEY,
+  title       text NOT NULL,
+  description text,
+  points      integer NOT NULL DEFAULT 1 CHECK (points >= 0),
+  position    integer NOT NULL DEFAULT 0
+);
+
+ALTER TABLE photos ADD COLUMN IF NOT EXISTS challenge_id text;
+ALTER TABLE photos ADD COLUMN IF NOT EXISTS group_id text;
+CREATE INDEX IF NOT EXISTS photos_challenge_idx ON photos (challenge_id, group_id) WHERE challenge_id IS NOT NULL;
+
+-- Activities (games, competitions…) with points per group, entered on /admin/scores.
+CREATE TABLE IF NOT EXISTS activities (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name       text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS activity_scores (
+  activity_id uuid NOT NULL REFERENCES activities (id) ON DELETE CASCADE,
+  group_id    text NOT NULL REFERENCES small_groups (id) ON DELETE CASCADE,
+  points      integer NOT NULL CHECK (points >= 0),
+  PRIMARY KEY (activity_id, group_id)
+);
+
+-- How much each category counts toward the team total. A single row (id = 1).
+CREATE TABLE IF NOT EXISTS score_weights (
+  id         integer PRIMARY KEY CHECK (id = 1),
+  verses     integer NOT NULL CHECK (verses >= 0),
+  activities integer NOT NULL CHECK (activities >= 0),
+  challenges integer NOT NULL CHECK (challenges >= 0)
+);
+
+-- What each verse is worth, uploaded on /admin/verses. A memorized verse that
+-- isn't listed here earns 1 point (DEFAULT_VERSE_POINTS in camp-rules.ts).
+CREATE TABLE IF NOT EXISTS verse_points (
+  reference text NOT NULL,
+  points    integer NOT NULL CHECK (points >= 0),
+  position  integer NOT NULL DEFAULT 0
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS verse_points_reference_idx ON verse_points (lower(reference));

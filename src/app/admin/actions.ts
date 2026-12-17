@@ -22,7 +22,9 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     return { error: "Wrong password." };
   }
   await startAdminSession();
-  redirect("/admin");
+  // Back to the admin page the form was on; only /admin paths, never another site
+  const next = formData.get("next");
+  redirect(typeof next === "string" && /^\/admin(\/[a-z0-9-]+)*$/.test(next) ? next : "/admin");
 }
 
 export async function logout() {
