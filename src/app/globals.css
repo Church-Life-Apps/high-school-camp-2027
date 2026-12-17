@@ -62,7 +62,7 @@
 
   /* Badges and the Past Years vinyl disc */
   --animate-spin-slow: turn 24s linear infinite;
-  --animate-spin-disc: turn 6s linear infinite;
+  --animate-spin-disc: turn 18s linear infinite;
 
   /* Fun Things music player badge */
   --animate-fade-in: fade-in 600ms ease-out;

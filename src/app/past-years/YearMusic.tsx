@@ -3,7 +3,9 @@
 import Image from "next/image";
 import PlayBar from "./PlayBar";
 import { EMBED_HEIGHT, useSpotifyPlayer } from "./useSpotifyPlayer";
-import { spotifyUri, spotifyUrl, type PastYear } from "./years";
+import { spotifyUri, type PastYear } from "./years";
+
+const SPOTIFY_LOGIN_URL = `https://accounts.spotify.com/login?continue=${encodeURIComponent("https://open.spotify.com/")}`;
 
 function formatTime(ms: number) {
   const s = Math.floor(ms / 1000);
@@ -67,7 +69,14 @@ function Album({ year, spinning }: { year: PastYear; spinning: boolean }) {
 // The Play Bar controls the Spotify embed below it.
 export default function YearMusic({ year }: { year: PastYear }) {
   const { colors } = year;
-  const { hostRef, ready, playback, togglePlay } = useSpotifyPlayer(spotifyUri(year));
+  const { hostRef, ready, playback, togglePlay, reload } = useSpotifyPlayer(spotifyUri(year));
+
+  // Sign in on Spotify's own page, then rebuild the embed when the user comes
+  // back so it picks up the session and plays full songs.
+  function logIn() {
+    window.open(SPOTIFY_LOGIN_URL, "spotify-login", "popup,width=500,height=720");
+    window.addEventListener("focus", reload, { once: true });
+  }
   const playing = !playback.isPaused;
   const progress = playback.duration ? playback.position / playback.duration : 0;
 
@@ -125,9 +134,9 @@ export default function YearMusic({ year }: { year: PastYear }) {
           <div ref={hostRef} className="overflow-hidden rounded-lg bg-[#d5d5d5]" style={{ height: EMBED_HEIGHT }} />
           <p className="font-sans text-xs leading-normal">
             Signed in to Spotify in this browser? You’ll hear full songs. Otherwise each track plays a 30-second preview.{" "}
-            <a href={spotifyUrl(year)} target="_blank" rel="noreferrer" className="font-semibold underline">
-              Open in Spotify
-            </a>
+            <button type="button" onClick={logIn} className="cursor-pointer font-semibold underline">
+              Log in to Spotify
+            </button>
           </p>
         </div>
       </div>
