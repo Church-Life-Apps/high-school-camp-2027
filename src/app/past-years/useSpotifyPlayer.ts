@@ -58,7 +58,8 @@ export const EMBED_HEIGHT = 352;
 
 /**
  * Mounts one Spotify embed inside `hostRef` and exposes its playback state.
- * Call `load(uri)` to switch playlists without rebuilding the embed.
+ * Call `load(uri)` to switch playlists without rebuilding the embed, and
+ * `reload()` to rebuild it.
  */
 export function useSpotifyPlayer(initialUri: string) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -66,6 +67,8 @@ export function useSpotifyPlayer(initialUri: string) {
   const uriRef = useRef(initialUri);
   const [ready, setReady] = useState(false);
   const [playback, setPlayback] = useState<PlaybackState>(IDLE);
+  // Bumped by reload() to rebuild the embed, e.g. after signing in to Spotify.
+  const [generation, setGeneration] = useState(0);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -95,7 +98,7 @@ export function useSpotifyPlayer(initialUri: string) {
       controllerRef.current = null;
       host.replaceChildren();
     };
-  }, []);
+  }, [generation]);
 
   const load = useCallback((uri: string) => {
     uriRef.current = uri;
@@ -105,5 +108,11 @@ export function useSpotifyPlayer(initialUri: string) {
 
   const togglePlay = useCallback(() => controllerRef.current?.togglePlay(), []);
 
-  return { hostRef, ready, playback, load, togglePlay };
+  const reload = useCallback(() => {
+    setReady(false);
+    setPlayback(IDLE);
+    setGeneration((g) => g + 1);
+  }, []);
+
+  return { hostRef, ready, playback, load, togglePlay, reload };
 }

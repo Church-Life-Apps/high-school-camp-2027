@@ -131,4 +131,3 @@ export const PAST_YEARS: PastYear[] = [
 export const findPastYear = (year: string) => PAST_YEARS.find((y) => String(y.year) === year);
 
 export const spotifyUri = (year: PastYear) => `spotify:playlist:${year.playlistId}`;
-export const spotifyUrl = (year: PastYear) => `https://open.spotify.com/playlist/${year.playlistId}`;
