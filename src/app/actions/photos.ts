@@ -6,6 +6,7 @@ import { requireAdmin } from "../../lib/admin-session";
 import { ALLOWED_TYPES, MAX_BYTES, normalizeFolder } from "../../lib/photo-rules";
 import { createPendingPhoto, deletePhoto, markPhotoReady, pendingPhotoKey } from "../../lib/photos";
 import { headObject } from "../../lib/storage";
+import { challengeTarget } from "../../lib/camp";
 import { requireUploader } from "../../lib/uploader-session";
 
 // Shared by every page that uploads photos (admin, leaders, and later others).
@@ -24,10 +25,23 @@ export async function startPhotoUpload(input: {
   filename: string;
   contentType: string;
   size: number;
+  /** For a challenge photo: both ids. The folder is then chosen from them. */
+  challengeId?: string;
+  groupId?: string;
 }): Promise<StartUploadResult> {
   const uploader = await requireUploader();
 
-  const folder = normalizeFolder(String(input.folder ?? ""));
+  const isChallenge = Boolean(input.challengeId || input.groupId);
+  // Leaders can only enter challenges for the group they signed in with
+  if (isChallenge && uploader.role === "leader" && !uploader.groupId) {
+    return { ok: false, error: "Sign out, then sign in again choosing your small group." };
+  }
+  const groupId = uploader.role === "leader" ? uploader.groupId : input.groupId;
+  const challenge = isChallenge
+    ? await challengeTarget(String(input.challengeId ?? ""), String(groupId ?? ""))
+    : null;
+  if (isChallenge && !challenge) return { ok: false, error: "Pick a small group and a challenge." };
+  const folder = challenge ? challenge.folder : normalizeFolder(String(input.folder ?? ""));
   if (!folder) return { ok: false, error: "Pick a folder (letters, numbers and dashes, separated by /)." };
   const contentType = String(input.contentType ?? "");
   if (!ALLOWED_TYPES[contentType]) return { ok: false, error: "Only JPEG, PNG, WebP, GIF or HEIC images." };
@@ -36,7 +50,14 @@ export async function startPhotoUpload(input: {
   if (size > MAX_BYTES) return { ok: false, error: `Files must be under ${MAX_BYTES / 1024 / 1024}MB.` };
   const filename = String(input.filename ?? "").slice(0, MAX_NAME) || "photo";
 
-  const { id, uploadUrl } = await createPendingPhoto({ folder, originalName: filename, contentType, size, uploader });
+  const { id, uploadUrl } = await createPendingPhoto({
+    folder,
+    originalName: filename,
+    contentType,
+    size,
+    uploader,
+    challenge: challenge && { challengeId: challenge.challengeId, groupId: challenge.groupId },
+  });
   return { ok: true, id, uploadUrl };
 }
 

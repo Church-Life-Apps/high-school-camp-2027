@@ -9,6 +9,7 @@ import LoginForm from "./LoginForm";
 import SubscriberTable, { type SubscriberRow } from "./SubscriberTable";
 import { adminScores } from "../../lib/leaderboard";
 import { logout, removeScoreAction } from "./actions";
+import { AdminNav } from "./AdminFrame";
 
 // Hidden page: not linked anywhere, and kept out of search engines.
 export const metadata: Metadata = {
@@ -28,7 +29,10 @@ export default function AdminPage() {
   return (
     <section className="min-h-screen bg-hsc-cream px-page pt-16 pb-24 text-hsc-ink">
       <div className="mx-auto flex max-w-[1408px] flex-col gap-10">
-        <h1 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-none">EMAIL LIST</h1>
+        <div className="flex flex-col gap-5">
+          <h1 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-none">EMAIL LIST</h1>
+          <AdminNav current="/admin" />
+        </div>
         {/* Reading the session cookie is request data, so it streams in behind Suspense */}
         <Suspense fallback={<p className="font-sans">Loading…</p>}>
           <AdminContent />
@@ -93,12 +97,6 @@ async function AdminContent() {
           </div>
         ))}
         <div className="ml-auto flex gap-3">
-          <a
-            href="/admin/photos"
-            className="rounded-full border-2 border-hsc-navy px-5 py-2 font-mono text-sm font-semibold text-hsc-navy hover:bg-hsc-navy hover:text-white"
-          >
-            Photos
-          </a>
           <a
             href="/admin/export"
             className="rounded-full border-2 border-hsc-navy px-5 py-2 font-mono text-sm font-semibold text-hsc-navy hover:bg-hsc-navy hover:text-white"

@@ -2,6 +2,9 @@
 
 export const REGISTER_HREF = "#";
 export const SUBMIT_PHOTO_HREF = "#";
+// Small group leaders sign in here to upload photos and challenge entries
+export const LEADERS_HREF = "/upload";
+export const LEADERBOARD_HREF = "/standings";
 
 // June 30, 2027, 7 PM Eastern
 export const CAMP_START = new Date("2027-06-30T19:00:00-04:00");
@@ -11,7 +14,7 @@ export const pastYearHref = (year: number) => `/past-years/${year}`;
 
 export type SiteLink = { label: string; href: string };
 
-export type NavTileId = "past-years" | "fun-things" | "about";
+export type NavTileId = "past-years" | "fun-things" | "about" | "leaderboard" | "leaders";
 
 // Main Nav Buttons (components.md). Colors are per tile: default, then hover/active.
 export const NAV_TILES: (SiteLink & { id: NavTileId; className: string })[] = [
@@ -32,6 +35,18 @@ export const NAV_TILES: (SiteLink & { id: NavTileId; className: string })[] = [
     label: "About HSC",
     href: "/#about",
     className: "bg-pink text-black hover:bg-forest hover:text-white aria-[current=page]:bg-forest aria-[current=page]:text-white",
+  },
+  {
+    id: "leaderboard",
+    label: "Leaderboard",
+    href: LEADERBOARD_HREF,
+    className: "bg-lime text-black hover:bg-indigo hover:text-white aria-[current=page]:bg-indigo aria-[current=page]:text-white",
+  },
+  {
+    id: "leaders",
+    label: "Leaders",
+    href: LEADERS_HREF,
+    className: "bg-white text-black hover:bg-oxblood hover:text-white aria-[current=page]:bg-oxblood aria-[current=page]:text-white",
   },
 ];
 

@@ -4,7 +4,7 @@ import { FOCUS } from "./ui";
 import { NAV_TILES, REGISTER_HREF, type NavTileId } from "../site";
 
 type MainNavProps = {
-  /** Minimal = 3 tiles (homepage, under the countdown). Full = logo + tiles + REGISTER (top of other pages). */
+  /** Minimal = tiles only (homepage, under the countdown). Full = logo + tiles + REGISTER (top of other pages). */
   type?: "minimal" | "full";
   /** Tile for the current section: shown in its hover colors with aria-current. */
   current?: NavTileId;

@@ -12,6 +12,8 @@ type Props = {
   folders?: string[];
   /** Starting value for the folder field. */
   defaultFolder?: string;
+  /** Tags every photo as this group's entry for this challenge (the server picks the folder). */
+  challenge?: { challengeId: string; groupId: string };
 };
 
 type Item = {
@@ -33,7 +35,7 @@ const KEEP_UNDER_BYTES = 1.5 * 1024 * 1024;
  * each one straight to storage with a progress bar. Works on any page whose
  * visitors pass requireUploader() (the admin pages and /upload).
  */
-export default function PhotoUploader({ folder: fixedFolder, folders = [], defaultFolder = "" }: Props) {
+export default function PhotoUploader({ folder: fixedFolder, folders = [], defaultFolder = "", challenge }: Props) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [folder, setFolder] = useState(defaultFolder);
@@ -65,7 +67,7 @@ export default function PhotoUploader({ folder: fixedFolder, folders = [], defau
         const { file, key } = queue[next++];
         update(key, { state: "uploading" });
         try {
-          await uploadOne(file, target, (progress) => update(key, { progress }));
+          await uploadOne(file, target, challenge, (progress) => update(key, { progress }));
           update(key, { state: "done", progress: 1 });
         } catch (error) {
           update(key, { state: "error", error: (error as Error).message });
@@ -181,13 +183,24 @@ export default function PhotoUploader({ folder: fixedFolder, folders = [], defau
   );
 }
 
-async function uploadOne(file: File, folder: string, onProgress: (fraction: number) => void) {
+async function uploadOne(
+  file: File,
+  folder: string,
+  challenge: Props["challenge"],
+  onProgress: (fraction: number) => void,
+) {
   const original = withType(file);
   if (!ALLOWED_TYPES[original.type]) throw new Error("Not a supported image type");
   const blob = await shrink(original);
   if (blob.size > MAX_BYTES) throw new Error(`Too large (max ${MAX_BYTES / 1024 / 1024}MB)`);
 
-  const start = await startPhotoUpload({ folder, filename: file.name, contentType: blob.type, size: blob.size });
+  const start = await startPhotoUpload({
+    folder,
+    filename: file.name,
+    contentType: blob.type,
+    size: blob.size,
+    ...challenge,
+  });
   if (!start.ok) throw new Error(start.error);
 
   await put(start.uploadUrl, blob, onProgress);

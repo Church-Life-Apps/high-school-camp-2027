@@ -1,13 +1,17 @@
 "use client";
 
 import { useActionState } from "react";
+import { usePathname } from "next/navigation";
 import { login } from "./actions";
 
 export default function LoginForm() {
   const [state, action, pending] = useActionState(login, {});
+  // Come back to this admin page after signing in
+  const pathname = usePathname();
 
   return (
     <form action={action} className="flex w-full max-w-sm flex-col gap-4">
+      <input type="hidden" name="next" value={pathname} />
       <label htmlFor="admin-password" className="font-mono text-xs font-medium tracking-[0.16em]">
         PASSWORD
       </label>

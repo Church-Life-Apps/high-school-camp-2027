@@ -4,7 +4,8 @@ import { db } from "./db";
 import { buildKey } from "./photo-rules";
 import { deleteObject, presignGet, presignPut } from "./storage";
 
-export type Uploader = { role: "admin" | "leader"; name: string | null };
+/** groupId: the small group a leader signed in for (null for the admin, or before groups exist). */
+export type Uploader = { role: "admin" | "leader"; name: string | null; groupId: string | null };
 
 export type PhotoView = {
   id: string;
@@ -24,13 +25,17 @@ export async function createPendingPhoto(input: {
   contentType: string;
   size: number;
   uploader: Uploader;
+  /** Set when the photo is a group's entry for a small group challenge. */
+  challenge?: { challengeId: string; groupId: string } | null;
 }): Promise<{ id: string; uploadUrl: string }> {
   const id = randomUUID();
   const key = buildKey(input.folder, id, input.contentType);
   await db()`
-    INSERT INTO photos (id, folder, storage_key, original_name, content_type, size_bytes, uploaded_by, uploader_name)
+    INSERT INTO photos (id, folder, storage_key, original_name, content_type, size_bytes, uploaded_by, uploader_name,
+                        challenge_id, group_id)
     VALUES (${id}, ${input.folder}, ${key}, ${input.originalName}, ${input.contentType}, ${input.size},
-            ${input.uploader.role}, ${input.uploader.name})
+            ${input.uploader.role}, ${input.uploader.name},
+            ${input.challenge?.challengeId ?? null}, ${input.challenge?.groupId ?? null})
   `;
   const uploadUrl = await presignPut(key, input.contentType, input.size);
   return { id, uploadUrl };
