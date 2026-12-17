@@ -8,6 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "db:setup": "node --env-file=.env.local scripts/db-setup.mjs",
+    "verify:seed": "node --env-file=.env.local scripts/verify-data.mjs seed",
+    "verify:check": "node --env-file=.env.local scripts/verify-data.mjs check",
+    "verify:clean": "node --env-file=.env.local scripts/verify-data.mjs clean",
     "test": "vitest run"
   },
   "dependencies": {

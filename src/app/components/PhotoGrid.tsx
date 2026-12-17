@@ -1,8 +1,17 @@
 import { deletePhotoAction } from "../actions/photos";
 import type { PhotoView } from "../../lib/photos";
+import PhotoTagForm, { type TagOptions } from "./PhotoTagForm";
 
-/** Grid of photos from listPhotos(). Pass canDelete only on admin pages. */
-export default function PhotoGrid({ photos, canDelete = false }: { photos: PhotoView[]; canDelete?: boolean }) {
+/** Grid of photos from listPhotos(). Pass canDelete and tagOptions only on admin pages. */
+export default function PhotoGrid({
+  photos,
+  canDelete = false,
+  tagOptions,
+}: {
+  photos: PhotoView[];
+  canDelete?: boolean;
+  tagOptions?: TagOptions;
+}) {
   if (photos.length === 0) {
     return <p className="font-sans text-sm text-hsc-ink/60">No photos in this folder yet.</p>;
   }
@@ -26,6 +35,9 @@ export default function PhotoGrid({ photos, canDelete = false }: { photos: Photo
               </form>
             )}
           </div>
+          {tagOptions && (
+            <PhotoTagForm id={photo.id} challengeId={photo.challengeId} groupId={photo.groupId} options={tagOptions} />
+          )}
         </li>
       ))}
     </ul>

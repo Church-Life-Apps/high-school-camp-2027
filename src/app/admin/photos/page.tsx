@@ -5,6 +5,7 @@ import { isAdmin } from "../../../lib/admin-session";
 import { missingEnv, missingPhotoEnv } from "../../../lib/env";
 import { normalizeFolder } from "../../../lib/photo-rules";
 import { listFolders, listPhotos } from "../../../lib/photos";
+import { listChallenges, listGroupOptions } from "../../../lib/camp";
 import PhotoFolderList from "../../components/PhotoFolderList";
 import PhotoGrid from "../../components/PhotoGrid";
 import PhotoUploader from "../../components/PhotoUploader";
@@ -41,7 +42,14 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<"/admin
 
   const params = await searchParams;
   const selected = typeof params.folder === "string" ? normalizeFolder(params.folder) : null;
-  const [folders, photos] = await Promise.all([listFolders(), selected ? listPhotos(selected) : null]);
+  const [folders, photos, challenges, groups] = await Promise.all([
+    listFolders(),
+    selected ? listPhotos(selected) : null,
+    listChallenges(),
+    listGroupOptions(),
+  ]);
+  // Tagging needs at least one challenge and one group
+  const tagOptions = challenges.length > 0 && groups.length > 0 ? { challenges, groups } : undefined;
 
   return (
     <div className="flex flex-col gap-14">
@@ -58,7 +66,12 @@ async function PhotosContent({ searchParams }: { searchParams: PageProps<"/admin
       {selected && photos && (
         <div className="flex flex-col gap-4">
           <h2 className="font-mono text-sm font-semibold tracking-[0.16em]">{selected.toUpperCase()}</h2>
-          <PhotoGrid photos={photos} canDelete />
+          {tagOptions && (
+            <p className="font-sans text-xs text-hsc-ink/60">
+              Tag a photo to a challenge and group to count it on the scores. It moves to that challenge&apos;s folder.
+            </p>
+          )}
+          <PhotoGrid photos={photos} canDelete tagOptions={tagOptions} />
         </div>
       )}
     </div>

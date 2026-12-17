@@ -2,9 +2,10 @@
 
 import "server-only";
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireAdmin } from "../../lib/admin-session";
 import { ALLOWED_TYPES, MAX_BYTES, normalizeFolder } from "../../lib/photo-rules";
-import { createPendingPhoto, deletePhoto, markPhotoReady, pendingPhotoKey } from "../../lib/photos";
+import { createPendingPhoto, deletePhoto, markPhotoReady, pendingPhotoKey, tagPhoto } from "../../lib/photos";
 import { headObject } from "../../lib/storage";
 import { challengeTarget } from "../../lib/camp";
 import { requireUploader } from "../../lib/uploader-session";
@@ -78,4 +79,23 @@ export async function deletePhotoAction(formData: FormData) {
   if (typeof id !== "string" || !UUID.test(id)) return;
   await deletePhoto(id);
   refresh();
+}
+
+/** Admin: tag a photo as a group's challenge entry, or untag it when no challenge is picked. */
+export async function tagPhotoAction(formData: FormData) {
+  await requireAdmin();
+  const id = formData.get("id");
+  const challengeId = String(formData.get("challengeId") ?? "");
+  const groupId = String(formData.get("groupId") ?? "");
+  if (typeof id !== "string" || !UUID.test(id)) return;
+  if (!challengeId) {
+    await tagPhoto(id, null);
+    refresh();
+    return;
+  }
+  const target = await challengeTarget(challengeId, groupId);
+  if (!target) return;
+  await tagPhoto(id, target);
+  // Show the photo in its new folder
+  redirect(`/admin/photos?folder=${encodeURIComponent(target.folder)}`);
 }

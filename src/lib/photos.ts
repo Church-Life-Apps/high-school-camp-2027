@@ -14,6 +14,9 @@ export type PhotoView = {
   name: string;
   uploaderName: string | null;
   createdAt: string;
+  /** Set when the photo counts as a group's entry for a small group challenge. */
+  challengeId: string | null;
+  groupId: string | null;
 };
 
 export type FolderSummary = { folder: string; count: number };
@@ -63,7 +66,7 @@ export async function listFolders(): Promise<FolderSummary[]> {
 export async function listPhotos(folder: string, limit = 200): Promise<PhotoView[]> {
   await removeAbandonedUploads();
   const rows = await db()`
-    SELECT id, folder, storage_key, original_name, uploader_name, created_at FROM photos
+    SELECT id, folder, storage_key, original_name, uploader_name, created_at, challenge_id, group_id FROM photos
     WHERE folder = ${folder} AND status = 'ready'
     ORDER BY created_at DESC
     LIMIT ${limit}
@@ -76,8 +79,25 @@ export async function listPhotos(folder: string, limit = 200): Promise<PhotoView
       name: r.original_name,
       uploaderName: r.uploader_name,
       createdAt: new Date(r.created_at).toISOString(),
+      challengeId: r.challenge_id,
+      groupId: r.group_id,
     })),
   );
+}
+
+/**
+ * Tags a photo as a group's challenge entry and moves it to that challenge's folder
+ * (the stored file keeps its key), or removes the tag when target is null.
+ */
+export async function tagPhoto(id: string, target: { challengeId: string; groupId: string; folder: string } | null) {
+  if (target) {
+    await db()`
+      UPDATE photos SET challenge_id = ${target.challengeId}, group_id = ${target.groupId}, folder = ${target.folder}
+      WHERE id = ${id}
+    `;
+  } else {
+    await db()`UPDATE photos SET challenge_id = NULL, group_id = NULL WHERE id = ${id}`;
+  }
 }
 
 /** Deletes the file first, so a failure never leaves an unlisted file behind. */
