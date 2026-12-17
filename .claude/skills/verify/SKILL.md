@@ -47,7 +47,7 @@ Use the available browser tool (claude-in-chrome or the built-in browser) at htt
 4. **Activities** `/admin/activities`: add an activity with points per group → winner shown. **Verses**: upload verse points → points show in the list and the verse form.
 5. **Scores** `/admin/scores`: per-category point totals × weight share add up to the score. Change weights → percentages update live; Save → scores change.
 6. **Live board** `/standings`: matches the admin standings, and refreshes within ~10 s after a change made in another tab.
-7. **Leaders** `/upload` (with `LEADER_PASSWORD`): sign-in asks for name, small group and password; the challenge panel has no group picker and uploads count only for that group. Panels sit side by side on wide screens and stack on phones. Signed out, only `/standings` is public.
+7. **SG Leaders** `/upload` (with `LEADER_PASSWORD`): sign-in asks for name, small group and password; the challenge panel has no group picker and uploads count only for that group. Panels sit side by side on wide screens and stack on phones. Signed out, only `/standings` is public.
 
 Take a screenshot of `/admin/scores` and `/standings` as evidence.
 
