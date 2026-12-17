@@ -1,0 +1,60 @@
+"use server";
+
+import "server-only";
+import { refresh } from "next/cache";
+import { requireAdmin } from "../../lib/admin-session";
+import { ALLOWED_TYPES, MAX_BYTES, normalizeFolder } from "../../lib/photo-rules";
+import { createPendingPhoto, deletePhoto, markPhotoReady, pendingPhotoKey } from "../../lib/photos";
+import { headObject } from "../../lib/storage";
+import { requireUploader } from "../../lib/uploader-session";
+
+// Shared by every page that uploads photos (admin, leaders, and later others).
+// The file itself goes from the browser straight to storage:
+//   1. startPhotoUpload: checks the request and returns a short-lived upload URL
+//   2. the browser PUTs the file to that URL
+//   3. finishPhotoUpload: checks the file arrived and marks it ready
+
+export type StartUploadResult = { ok: true; id: string; uploadUrl: string } | { ok: false; error: string };
+
+const MAX_NAME = 200;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function startPhotoUpload(input: {
+  folder: string;
+  filename: string;
+  contentType: string;
+  size: number;
+}): Promise<StartUploadResult> {
+  const uploader = await requireUploader();
+
+  const folder = normalizeFolder(String(input.folder ?? ""));
+  if (!folder) return { ok: false, error: "Pick a folder (letters, numbers and dashes, separated by /)." };
+  const contentType = String(input.contentType ?? "");
+  if (!ALLOWED_TYPES[contentType]) return { ok: false, error: "Only JPEG, PNG, WebP, GIF or HEIC images." };
+  const size = Number(input.size);
+  if (!Number.isInteger(size) || size <= 0) return { ok: false, error: "The file is empty." };
+  if (size > MAX_BYTES) return { ok: false, error: `Files must be under ${MAX_BYTES / 1024 / 1024}MB.` };
+  const filename = String(input.filename ?? "").slice(0, MAX_NAME) || "photo";
+
+  const { id, uploadUrl } = await createPendingPhoto({ folder, originalName: filename, contentType, size, uploader });
+  return { ok: true, id, uploadUrl };
+}
+
+export async function finishPhotoUpload(id: string): Promise<{ ok: boolean }> {
+  await requireUploader();
+  if (typeof id !== "string" || !UUID.test(id)) return { ok: false };
+  const key = await pendingPhotoKey(id);
+  if (!key) return { ok: false };
+  const stored = await headObject(key);
+  if (!stored) return { ok: false };
+  await markPhotoReady(id, stored.size);
+  return { ok: true };
+}
+
+export async function deletePhotoAction(formData: FormData) {
+  await requireAdmin();
+  const id = formData.get("id");
+  if (typeof id !== "string" || !UUID.test(id)) return;
+  await deletePhoto(id);
+  refresh();
+}

@@ -1,0 +1,97 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { db } from "./db";
+import { buildKey } from "./photo-rules";
+import { deleteObject, presignGet, presignPut } from "./storage";
+
+export type Uploader = { role: "admin" | "leader"; name: string | null };
+
+export type PhotoView = {
+  id: string;
+  folder: string;
+  url: string;
+  name: string;
+  uploaderName: string | null;
+  createdAt: string;
+};
+
+export type FolderSummary = { folder: string; count: number };
+
+/** Records a pending photo and returns a URL the browser uploads the file to. */
+export async function createPendingPhoto(input: {
+  folder: string;
+  originalName: string;
+  contentType: string;
+  size: number;
+  uploader: Uploader;
+}): Promise<{ id: string; uploadUrl: string }> {
+  const id = randomUUID();
+  const key = buildKey(input.folder, id, input.contentType);
+  await db()`
+    INSERT INTO photos (id, folder, storage_key, original_name, content_type, size_bytes, uploaded_by, uploader_name)
+    VALUES (${id}, ${input.folder}, ${key}, ${input.originalName}, ${input.contentType}, ${input.size},
+            ${input.uploader.role}, ${input.uploader.name})
+  `;
+  const uploadUrl = await presignPut(key, input.contentType, input.size);
+  return { id, uploadUrl };
+}
+
+export async function pendingPhotoKey(id: string): Promise<string | null> {
+  const rows = await db()`SELECT storage_key FROM photos WHERE id = ${id} AND status = 'pending'`;
+  return rows.length > 0 ? (rows[0].storage_key as string) : null;
+}
+
+export async function markPhotoReady(id: string, size: number) {
+  await db()`UPDATE photos SET status = 'ready', size_bytes = ${size} WHERE id = ${id}`;
+}
+
+export async function listFolders(): Promise<FolderSummary[]> {
+  const rows = await db()`
+    SELECT folder, count(*)::int AS n FROM photos
+    WHERE status = 'ready'
+    GROUP BY folder
+    ORDER BY folder
+  `;
+  return rows.map((r) => ({ folder: r.folder, count: r.n }));
+}
+
+export async function listPhotos(folder: string, limit = 200): Promise<PhotoView[]> {
+  await removeAbandonedUploads();
+  const rows = await db()`
+    SELECT id, folder, storage_key, original_name, uploader_name, created_at FROM photos
+    WHERE folder = ${folder} AND status = 'ready'
+    ORDER BY created_at DESC
+    LIMIT ${limit}
+  `;
+  return Promise.all(
+    rows.map(async (r) => ({
+      id: r.id,
+      folder: r.folder,
+      url: await presignGet(r.storage_key),
+      name: r.original_name,
+      uploaderName: r.uploader_name,
+      createdAt: new Date(r.created_at).toISOString(),
+    })),
+  );
+}
+
+/** Deletes the file first, so a failure never leaves an unlisted file behind. */
+export async function deletePhoto(id: string) {
+  const rows = await db()`SELECT storage_key FROM photos WHERE id = ${id}`;
+  if (rows.length === 0) return;
+  await deleteObject(rows[0].storage_key);
+  await db()`DELETE FROM photos WHERE id = ${id}`;
+}
+
+/** Uploads that never finished (closed tab, lost connection) after a day. */
+async function removeAbandonedUploads() {
+  const rows = await db()`
+    SELECT id, storage_key FROM photos
+    WHERE status = 'pending' AND created_at < now() - interval '1 day'
+    LIMIT 50
+  `;
+  for (const r of rows) {
+    await deleteObject(r.storage_key);
+    await db()`DELETE FROM photos WHERE id = ${r.id}`;
+  }
+}

@@ -32,10 +32,14 @@ export async function requireAdmin() {
 }
 
 /** Constant-time comparison (hashing first makes both sides the same length). */
-export function passwordMatches(input: string) {
-  const expected = createHash("sha256").update(requireEnv("ADMIN_PASSWORD")).digest();
+export function secretMatches(input: string, secret: string) {
+  const expected = createHash("sha256").update(secret).digest();
   const given = createHash("sha256").update(input).digest();
   return timingSafeEqual(expected, given);
+}
+
+export function passwordMatches(input: string) {
+  return secretMatches(input, requireEnv("ADMIN_PASSWORD"));
 }
 
 export async function startAdminSession() {
