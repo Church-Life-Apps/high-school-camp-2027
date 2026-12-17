@@ -44,7 +44,7 @@ export const NAV_TILES: (SiteLink & { id: NavTileId; className: string })[] = [
   },
   {
     id: "leaders",
-    label: "Leaders",
+    label: "SG Leaders",
     href: LEADERS_HREF,
     className: "bg-white text-black hover:bg-oxblood hover:text-white aria-[current=page]:bg-oxblood aria-[current=page]:text-white",
   },
